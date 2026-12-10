@@ -2,144 +2,246 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>StarsSort — ThreeBOOdy GitHub Stars 分类整理</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StarsSort — ThreeBOOdy GitHub Stars 分类索引</title>
   <meta name="description" content="ThreeBOOdy 的 223 个 GitHub Star 收藏项目分类整理与中文简介" />
   <style>
     :root {
-      --bg: #f6f8fa;
+      --bg: #fafaf9;
       --surface: #ffffff;
-      --surface-subtle: #f0f3f6;
-      --text: #1f2328;
-      --text-muted: #656d76;
-      --border: #d0d7de;
+      --surface-subtle: #f4f4f5;
+      --text: #18181b;
+      --text-muted: #52525b;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
       --accent: #0969da;
-      --accent-soft: #ddf4ff;
-      --star: #d4a72c;
-      --shadow: 0 1px 3px rgba(31, 35, 40, 0.06);
-      --radius: 12px;
+      --accent-soft: #eff6ff;
+      --star: #d97706;
+      --star-bg: #fef3c7;
+      --dot-grid: rgba(24, 24, 27, 0.08);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0d1117;
-        --surface: #161b22;
-        --surface-subtle: #21262d;
-        --text: #e6edf3;
-        --text-muted: #8b949e;
-        --border: #30363d;
-        --accent: #58a6ff;
-        --accent-soft: rgba(56, 139, 253, 0.15);
-        --star: #e3b341;
-        --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        --bg: #09090b;
+        --surface: #111113;
+        --surface-subtle: #18181b;
+        --text: #fafafa;
+        --text-muted: #a1a1aa;
+        --border: #27272a;
+        --border-strong: #3f3f46;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --star: #fbbf24;
+        --star-bg: rgba(251, 191, 36, 0.12);
+        --dot-grid: rgba(255, 255, 255, 0.07);
       }
     }
     :root[data-theme="dark"] {
-      --bg: #0d1117;
-      --surface: #161b22;
-      --surface-subtle: #21262d;
-      --text: #e6edf3;
-      --text-muted: #8b949e;
-      --border: #30363d;
-      --accent: #58a6ff;
-      --accent-soft: rgba(56, 139, 253, 0.15);
-      --star: #e3b341;
-      --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-subtle: #18181b;
+      --text: #fafafa;
+      --text-muted: #a1a1aa;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --star: #fbbf24;
+      --star-bg: rgba(251, 191, 36, 0.12);
+      --dot-grid: rgba(255, 255, 255, 0.07);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    .hero {
-      background: linear-gradient(135deg, #0969da 0%, #1f6feb 50%, #8250df 100%);
-      color: #ffffff;
-      padding: 28px 16px 24px;
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
     }
-    .hero-inner {
-      max-width: 1080px;
+    .site-header {
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .header-inner {
+      max-width: 1280px;
       margin: 0 auto;
-    }
-    .hero-top {
+      padding: 28px 24px 24px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .hero h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .hero p {
-      margin: 8px 0 14px;
-      font-size: 0.92rem;
-      opacity: 0.92;
-    }
-    .hero-links {
-      display: flex;
+      align-items: flex-end;
+      gap: 20px;
       flex-wrap: wrap;
-      gap: 8px;
     }
-    .hero-badge {
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+    .site-header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .site-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-link, .icon-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 0.82rem;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
       font-weight: 500;
-      backdrop-filter: blur(4px);
-    }
-    .hero-badge:hover { background: rgba(255, 255, 255, 0.28); }
-    .theme-btn {
-      border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.15);
-      color: #fff;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-link:hover, .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+      text-decoration: none;
+    }
+    .layout {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .sidebar-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 4px 10px 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .nav-item:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .nav-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.8;
       flex-shrink: 0;
     }
-    .sticky-bar {
+    .main-col { min-width: 0; }
+    .toolbar {
       position: sticky;
-      top: 0;
+      top: 12px;
       z-index: 20;
       background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .controls {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 12px 16px 10px;
-    }
-    .search-row {
+    .toolbar-row {
       display: flex;
       gap: 8px;
       align-items: center;
-      margin-bottom: 10px;
+      flex-wrap: wrap;
     }
     .search-wrap {
       position: relative;
       flex: 1;
+      min-width: 200px;
     }
     .search-input {
       width: 100%;
-      padding: 9px 34px 9px 14px;
+      height: 36px;
+      padding: 0 32px 0 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       outline: none;
     }
     .search-input:focus {
@@ -148,73 +250,87 @@
     }
     .clear-btn {
       position: absolute;
-      right: 8px;
+      right: 6px;
       top: 50%;
       transform: translateY(-50%);
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-size: 1.1rem;
       cursor: pointer;
       display: none;
       padding: 4px 6px;
+      font-size: 0.9rem;
     }
     .clear-btn.visible { display: block; }
-    .lang-select {
-      padding: 9px 10px;
+    .select-ctrl {
+      height: 36px;
+      padding: 0 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 8px;
       background: var(--bg);
       color: var(--text);
-      font-size: 0.88rem;
-      max-width: 130px;
+      font-size: 0.84rem;
+      cursor: pointer;
     }
-    .pills {
-      display: flex;
-      gap: 8px;
+    .view-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .view-btn {
+      height: 34px;
+      padding: 0 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .view-btn.active {
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .mobile-pills {
+      display: none;
+      gap: 6px;
       overflow-x: auto;
-      padding-bottom: 4px;
       scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
     }
-    .pills::-webkit-scrollbar { display: none; }
+    .mobile-pills::-webkit-scrollbar { display: none; }
     .pill {
       flex-shrink: 0;
       border: 1px solid var(--border);
       background: var(--surface-subtle);
       color: var(--text);
-      padding: 5px 12px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.15s ease;
     }
     .pill.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
+      color: #fff;
       font-weight: 600;
     }
-    .main {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px 16px 64px;
-    }
     .status-line {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      padding: 0 2px;
     }
-    .cat-section {
-      margin-bottom: 28px;
-    }
+    .cat-section { margin-bottom: 32px; }
     .cat-header {
-      margin-bottom: 12px;
-      padding-bottom: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
     }
     .cat-title {
@@ -226,18 +342,22 @@
       gap: 8px;
     }
     .cat-count {
-      font-size: 0.78rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
       font-weight: 600;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 2px 8px;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 1px 8px;
       border-radius: 999px;
     }
     .cat-intro {
-      margin: 4px 0 0;
-      font-size: 0.85rem;
+      margin: 6px 0 0;
+      font-size: 0.86rem;
       color: var(--text-muted);
     }
+    .cat-intro strong { color: var(--text); font-weight: 600; }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -246,141 +366,199 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 10px;
       padding: 14px 16px;
-      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      gap: 12px;
+      transition: border-color 0.15s;
     }
-    .card:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    .card:hover { border-color: var(--accent); }
     .repo-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.96rem;
-      word-break: break-word;
-    }
-    .repo-link:hover { text-decoration: underline; }
-    .card-desc {
-      margin: 0;
+      font-family: var(--mono);
       font-size: 0.88rem;
+      font-weight: 600;
       color: var(--text);
+      word-break: break-word;
+      display: inline-block;
     }
+    .repo-link:hover { color: var(--accent); }
+    .card-desc {
+      margin: 6px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .card-desc strong { color: var(--text); font-weight: 600; }
     .card-meta {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 14px;
-      font-size: 0.8rem;
+      gap: 10px;
+      font-size: 0.78rem;
       color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
     }
     .lang-tag {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
     .lang-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       display: inline-block;
     }
     .star-tag {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      font-weight: 500;
+      gap: 4px;
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--star-bg);
+      color: var(--star);
     }
-    .star-icon { color: var(--star); }
+    .list-view {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .list-row {
+      display: grid;
+      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-row:hover { background: var(--surface-subtle); }
+    .list-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .list-desc strong { color: var(--text); font-weight: 600; }
+    .list-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
     .empty {
       text-align: center;
-      padding: 48px 16px;
+      padding: 56px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       color: var(--text-muted);
     }
     .reset-btn {
       margin-top: 12px;
-      padding: 8px 16px;
+      padding: 7px 14px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--surface);
+      background: var(--surface-subtle);
       color: var(--text);
       cursor: pointer;
+      font-size: 0.85rem;
     }
     .back-top {
       position: fixed;
-      right: 18px;
-      bottom: 22px;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
+      right: 20px;
+      bottom: 24px;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
       cursor: pointer;
-      font-size: 1.1rem;
+      font-size: 1rem;
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 30;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
     .back-top.visible { display: flex; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
+      .sidebar { display: none; }
+      .mobile-pills { display: flex; }
+      .toolbar { top: 8px; }
+      .list-row { grid-template-columns: 1fr; gap: 6px; }
+      .list-meta { justify-content: space-between; }
+    }
     @media (max-width: 600px) {
-      .hero { padding: 22px 14px 18px; }
-      .hero h1 { font-size: 1.28rem; }
+      .header-inner { padding: 20px 16px 18px; }
+      .site-header h1 { font-size: 1.35rem; }
       .grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <div class="hero-top">
-        <div>
-          <h1>⭐ StarsSort — GitHub Stars 分类整理</h1>
-          <p>ThreeBOOdy 截至 2026-12-10 的全部 223 个 Star 收藏项目，涵盖 10 大主题分类</p>
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-row">
+          <span class="brand-tag">ARCHIVE / 223 REPOS</span>
+          <span class="brand-tag">2026-12-10</span>
         </div>
-        <button id="themeToggle" class="theme-btn" type="button">🌓 主题</button>
+        <h1>StarsSort — GitHub Stars 分类索引</h1>
+        <p class="site-subtitle">ThreeBOOdy 的全部 223 个 GitHub Star 收藏项目，按 10 大技术主题整理并附中文简介</p>
       </div>
-      <div class="hero-links">
-        <a class="hero-badge" href="https://github.com/ThreeBOOdy/StarsSort" target="_blank" rel="noopener noreferrer">📦 StarsSort 仓库</a>
-        <a class="hero-badge" href="https://github.com/ThreeBOOdy?tab=stars" target="_blank" rel="noopener noreferrer">👤 ThreeBOOdy Stars</a>
+      <div class="header-actions">
+        <a class="btn-link" href="https://github.com/ThreeBOOdy/StarsSort" target="_blank" rel="noopener noreferrer">StarsSort 仓库</a>
+        <a class="btn-link" href="https://github.com/ThreeBOOdy?tab=stars" target="_blank" rel="noopener noreferrer">GitHub Stars</a>
+        <button id="themeToggle" class="icon-btn" type="button">🌓 主题</button>
       </div>
     </div>
   </header>
 
-  <div class="sticky-bar">
-    <div class="controls">
-      <div class="search-row">
-        <div class="search-wrap">
-          <input id="searchInput" class="search-input" type="search" placeholder="搜索项目名称、语言或中文简介..." autocomplete="off" />
-          <button id="clearBtn" class="clear-btn" type="button" aria-label="清空搜索">✕</button>
-        </div>
-        <select id="langSelect" class="lang-select" aria-label="按语言筛选">
-          <option value="all">全部语言</option>
-        </select>
-      </div>
-      <div id="categoryPills" class="pills"></div>
-    </div>
-  </div>
+  <div class="layout">
+    <aside class="sidebar" aria-label="分类导航">
+      <div class="sidebar-title">主题分类</div>
+      <nav id="sidebarNav" class="nav-list"></nav>
+    </aside>
 
-  <main class="main">
-    <div class="status-line">
-      <span id="statusText">加载中...</span>
-    </div>
-    <div id="content"></div>
-  </main>
+    <main class="main-col">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <input id="searchInput" class="search-input" type="search" placeholder="搜索仓库名、语言或中文简介..." autocomplete="off" />
+            <button id="clearBtn" class="clear-btn" type="button" aria-label="清空搜索">✕</button>
+          </div>
+          <select id="langSelect" class="select-ctrl" aria-label="按语言筛选">
+            <option value="all">全部语言</option>
+          </select>
+          <select id="sortSelect" class="select-ctrl" aria-label="排序方式">
+            <option value="star-desc">按 Star 降序</option>
+            <option value="star-asc">按 Star 升序</option>
+            <option value="name-asc">按名称 A-Z</option>
+          </select>
+          <div class="view-switch" role="group" aria-label="视图切换">
+            <button class="view-btn active" data-view="grid" type="button">卡片</button>
+            <button class="view-btn" data-view="list" type="button">清单</button>
+          </div>
+        </div>
+        <div id="categoryPills" class="mobile-pills"></div>
+      </div>
+
+      <div class="status-line">
+        <span id="statusText">加载中...</span>
+      </div>
+      <div id="content"></div>
+    </main>
+  </div>
 
   <button id="backTop" class="back-top" type="button" aria-label="回到顶部">↑</button>
 
@@ -397,7 +575,16 @@
       Go: '#00ADD8',
       Shell: '#89e051',
       'C#': '#178600',
+      C: '#555555',
       Dart: '#00B4AB',
+      Kotlin: '#A97BFF',
+      PHP: '#4F5D95',
+      PowerShell: '#012456',
+      Svelte: '#ff3e00',
+      TeX: '#3D6117',
+      Typst: '#239dad',
+      Stata: '#1a5f91',
+      'Jupyter Notebook': '#DA5B0B',
       Markdown: '#083fa1',
       Java: '#b07219',
       'C++': '#f34b7d',
@@ -408,15 +595,20 @@
     let activeCat = 'all';
     let searchQuery = '';
     let activeLang = 'all';
+    let sortBy = 'star-desc';
+    let viewMode = 'grid';
 
     const searchInput = document.getElementById('searchInput');
     const clearBtn = document.getElementById('clearBtn');
     const langSelect = document.getElementById('langSelect');
+    const sortSelect = document.getElementById('sortSelect');
+    const sidebarNav = document.getElementById('sidebarNav');
     const pillsEl = document.getElementById('categoryPills');
     const contentEl = document.getElementById('content');
     const statusText = document.getElementById('statusText');
     const backTop = document.getElementById('backTop');
     const themeToggle = document.getElementById('themeToggle');
+    const viewBtns = document.querySelectorAll('.view-btn');
 
     function esc(str) {
       return String(str ?? '')
@@ -431,7 +623,35 @@
       return typeof url === 'string' && /^https:\/\//.test(url) ? url : '#';
     }
 
-    // Populate languages
+    function renderMd(str) {
+      let out = esc(str);
+      out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+      out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/\*([^*]+?)\*/g, '<em>$1</em>');
+      out = out.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (_, label, url) => {
+        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      });
+      return out;
+    }
+
+    function parseStars(s) {
+      const str = String(s || '0').trim().toLowerCase();
+      if (str.endsWith('k')) return parseFloat(str) * 1000;
+      return parseFloat(str) || 0;
+    }
+
+    function sortItems(items) {
+      const arr = items.slice();
+      if (sortBy === 'star-desc') {
+        arr.sort((a, b) => parseStars(b.stars) - parseStars(a.stars));
+      } else if (sortBy === 'star-asc') {
+        arr.sort((a, b) => parseStars(a.stars) - parseStars(b.stars));
+      } else if (sortBy === 'name-asc') {
+        arr.sort((a, b) => a.name.localeCompare(b.name));
+      }
+      return arr;
+    }
+
     const langCounts = {};
     DATA.forEach(cat => {
       cat.items.forEach(item => {
@@ -448,15 +668,18 @@
         langSelect.appendChild(opt);
       });
 
-    // Render category pills
-    function renderPills() {
+    function renderNav() {
       const total = DATA.reduce((s, c) => s + c.items.length, 0);
-      let html = `<button class="pill ${activeCat === 'all' ? 'active' : ''}" data-cat="all">全部 (${total})</button>`;
+      let navHtml = `<button class="nav-item ${activeCat === 'all' ? 'active' : ''}" data-cat="all"><span class="nav-label">全部项目</span><span class="nav-count">${total}</span></button>`;
+      let pillsHtml = `<button class="pill ${activeCat === 'all' ? 'active' : ''}" data-cat="all">全部 (${total})</button>`;
       DATA.forEach((cat, idx) => {
         const shortName = cat.category.replace(/^\d+\.\s*/, '');
-        html += `<button class="pill ${activeCat === String(idx) ? 'active' : ''}" data-cat="${idx}">${idx + 1}. ${esc(shortName)} (${cat.items.length})</button>`;
+        const isActive = activeCat === String(idx) ? 'active' : '';
+        navHtml += `<button class="nav-item ${isActive}" data-cat="${idx}" title="${esc(cat.category)}"><span class="nav-label">${idx + 1}. ${esc(shortName)}</span><span class="nav-count">${cat.items.length}</span></button>`;
+        pillsHtml += `<button class="pill ${isActive}" data-cat="${idx}">${idx + 1}. ${esc(shortName)} (${cat.items.length})</button>`;
       });
-      pillsEl.innerHTML = html;
+      sidebarNav.innerHTML = navHtml;
+      pillsEl.innerHTML = pillsHtml;
     }
 
     function render() {
@@ -466,7 +689,7 @@
 
       DATA.forEach((cat, idx) => {
         if (activeCat !== 'all' && activeCat !== String(idx)) return;
-        const filtered = cat.items.filter(item => {
+        const filtered = sortItems(cat.items.filter(item => {
           const itemLang = item.lang && item.lang !== '-' ? item.lang : 'Other';
           if (activeLang !== 'all' && itemLang !== activeLang) return false;
           if (!q) return true;
@@ -475,35 +698,49 @@
             item.desc.toLowerCase().includes(q) ||
             itemLang.toLowerCase().includes(q)
           );
-        });
+        }));
         if (filtered.length === 0) return;
         matchedTotal += filtered.length;
+
+        const itemsHtml = viewMode === 'grid'
+          ? `<div class="grid">${filtered.map(item => {
+              const dotColor = LANG_COLORS[item.lang] || '#8b949e';
+              const langLabel = item.lang && item.lang !== '-' ? item.lang : 'Docs / Other';
+              return `
+                <article class="card">
+                  <div>
+                    <a class="repo-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
+                    <p class="card-desc">${renderMd(item.desc)}</p>
+                  </div>
+                  <div class="card-meta">
+                    <span class="lang-tag"><span class="lang-dot" style="background:${dotColor}"></span>${esc(langLabel)}</span>
+                    <span class="star-tag">★ ${esc(item.stars)}</span>
+                  </div>
+                </article>
+              `;
+            }).join('')}</div>`
+          : `<div class="list-view">${filtered.map(item => {
+              const dotColor = LANG_COLORS[item.lang] || '#8b949e';
+              const langLabel = item.lang && item.lang !== '-' ? item.lang : 'Docs / Other';
+              return `
+                <div class="list-row">
+                  <a class="repo-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
+                  <p class="list-desc">${renderMd(item.desc)}</p>
+                  <div class="list-meta">
+                    <span class="lang-tag"><span class="lang-dot" style="background:${dotColor}"></span>${esc(langLabel)}</span>
+                    <span class="star-tag">★ ${esc(item.stars)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}</div>`;
+
         html += `
           <section class="cat-section">
             <div class="cat-header">
               <h2 class="cat-title">${esc(cat.category)} <span class="cat-count">${filtered.length}</span></h2>
-              ${cat.intro ? `<p class="cat-intro">${esc(cat.intro)}</p>` : ''}
+              ${cat.intro ? `<p class="cat-intro">${renderMd(cat.intro)}</p>` : ''}
             </div>
-            <div class="grid">
-              ${filtered.map(item => {
-                const dotColor = LANG_COLORS[item.lang] || '#8b949e';
-                const langLabel = item.lang && item.lang !== '-' ? item.lang : 'Docs / Other';
-                return `
-                  <article class="card">
-                    <div>
-                      <div class="card-head">
-                        <a class="repo-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
-                      </div>
-                      <p class="card-desc">${esc(item.desc)}</p>
-                    </div>
-                    <div class="card-meta">
-                      <span class="lang-tag"><span class="lang-dot" style="background:${dotColor}"></span>${esc(langLabel)}</span>
-                      <span class="star-tag"><span class="star-icon">★</span>${esc(item.stars)}</span>
-                    </div>
-                  </article>
-                `;
-              }).join('')}
-            </div>
+            ${itemsHtml}
           </section>
         `;
       });
@@ -528,20 +765,30 @@
       activeCat = 'all';
       activeLang = 'all';
       searchQuery = '';
+      sortBy = 'star-desc';
       searchInput.value = '';
       langSelect.value = 'all';
+      sortSelect.value = 'star-desc';
       clearBtn.classList.remove('visible');
-      renderPills();
+      renderNav();
       render();
     }
 
-    pillsEl.addEventListener('click', e => {
-      const btn = e.target.closest('.pill');
-      if (!btn) return;
-      activeCat = btn.dataset.cat;
-      renderPills();
+    function selectCategory(cat) {
+      activeCat = cat;
+      renderNav();
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    sidebarNav.addEventListener('click', e => {
+      const btn = e.target.closest('.nav-item');
+      if (btn) selectCategory(btn.dataset.cat);
+    });
+
+    pillsEl.addEventListener('click', e => {
+      const btn = e.target.closest('.pill');
+      if (btn) selectCategory(btn.dataset.cat);
     });
 
     searchInput.addEventListener('input', e => {
@@ -563,6 +810,19 @@
       render();
     });
 
+    sortSelect.addEventListener('change', e => {
+      sortBy = e.target.value;
+      render();
+    });
+
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.view;
+        viewBtns.forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
     window.addEventListener('scroll', () => {
       backTop.classList.toggle('visible', window.scrollY > 360);
     }, { passive: true });
@@ -579,7 +839,7 @@
       root.setAttribute('data-theme', next);
     });
 
-    renderPills();
+    renderNav();
     render();
   </script>
 </body>
