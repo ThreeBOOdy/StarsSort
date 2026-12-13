@@ -1,570 +1,2433 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StarsSort — ThreeBOOdy GitHub Stars 分类索引</title>
-  <meta name="description" content="ThreeBOOdy 的 223 个 GitHub Star 收藏项目分类整理与中文简介" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StarsSort · ThreeBOOdy 的 GitHub 收藏</title>
+  <meta name="description" content="按用途浏览 ThreeBOOdy 的 GitHub 星标项目，支持中英文搜索、分类导航与语言筛选。">
   <style>
     :root {
-      --bg: #fafaf9;
-      --surface: #ffffff;
-      --surface-subtle: #f4f4f5;
-      --text: #18181b;
-      --text-muted: #52525b;
-      --border: #e4e4e7;
-      --border-strong: #d4d4d8;
-      --accent: #0969da;
-      --accent-soft: #eff6ff;
-      --star: #d97706;
-      --star-bg: #fef3c7;
-      --dot-grid: rgba(24, 24, 27, 0.08);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color-scheme: light;
+      --page:#f5f7fc; --panel:#fff; --ink:#172443; --body:#465571; --muted:#62708b;
+      --border:#dfe5f0; --accent:#4055bf; --selected:#e9edff; --hover:#f1f4fb;
+      --tag-bg:#edf1ff; --tag-fg:#4055af; --top:72px;
+      font:15px/1.6 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
     }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #09090b;
-        --surface: #111113;
-        --surface-subtle: #18181b;
-        --text: #fafafa;
-        --text-muted: #a1a1aa;
-        --border: #27272a;
-        --border-strong: #3f3f46;
-        --accent: #60a5fa;
-        --accent-soft: rgba(59, 130, 246, 0.14);
-        --star: #fbbf24;
-        --star-bg: rgba(251, 191, 36, 0.12);
-        --dot-grid: rgba(255, 255, 255, 0.07);
-      }
+    :root[data-theme=dark] {
+      color-scheme: dark;
+      --page:#101629; --panel:#192139; --ink:#f1f4ff; --body:#c4cfe6; --muted:#aab9d8;
+      --border:#303e60; --accent:#afbbff; --selected:#2c3969; --hover:#222f50;
+      --tag-bg:#263561; --tag-fg:#c3ceff;
     }
-    :root[data-theme="dark"] {
-      --bg: #09090b;
-      --surface: #111113;
-      --surface-subtle: #18181b;
-      --text: #fafafa;
-      --text-muted: #a1a1aa;
-      --border: #27272a;
-      --border-strong: #3f3f46;
-      --accent: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --star: #fbbf24;
-      --star-bg: rgba(251, 191, 36, 0.12);
-      --dot-grid: rgba(255, 255, 255, 0.07);
+    * {box-sizing:border-box}
+    body, h1, h2, p {margin:0}
+    body {background:var(--page); color:var(--ink); font-variant-numeric:tabular-nums}
+    a {color:inherit; text-decoration:none}
+    button, input, select {font:inherit; color:inherit; border:0; background:none; padding:0; min-width:0}
+    button, select {cursor:pointer}
+    button, .actions a, .logo, .search, .tools, .controls, .views, .repo, .meta, .stars, .lang, .subnav {display:flex; align-items:center}
+    button, .actions a {justify-content:center; gap:7px}
+    [hidden] {display:none!important}
+    :focus-visible {outline:3px solid #687fea; outline-offset:2px}
+    .icon {width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+    .frame {width:min(1480px, 100%); margin:auto; padding:0 clamp(20px,3.5vw,56px); display:grid; grid-template-columns:228px minmax(0,1fr); gap:32px}
+    header {position:sticky; top:0; z-index:3; background:var(--panel); border-bottom:1px solid var(--border)}
+    header .frame {align-items:center; height:var(--top)}
+    .logo {font:bold 25px 'Segoe UI',sans-serif; letter-spacing:-1px; gap:9px}
+    .logo svg {width:37px; height:37px}
+    .actions {display:flex; justify-content:space-between; align-items:center; gap:16px}
+    .actions a {margin-left:auto; font-size:14px; font-weight:600}
+    .actions a:hover {color:var(--accent)}
+    .actions a svg {width:21px;height:21px}
+    .square {width:36px; height:36px; border-radius:9px; color:var(--body); flex:none}
+    .square:hover, .nav-item:hover {background:var(--hover)}
+    .search {gap:10px; height:40px; padding:0 12px; border:1px solid var(--border); border-radius:10px; color:var(--muted); background:var(--page); width:min(55%,560px)}
+    .search:focus-within {outline:2px solid var(--accent)}
+    .search input {flex:1; color:var(--ink); outline:none; font-size:14px}
+    input::placeholder {color:var(--muted)}
+    kbd {font:14px 'Segoe UI',sans-serif; padding:0 6px; background:var(--panel); border:1px solid var(--border); border-radius:5px}
+    .layout {padding-block:26px 60px; align-items:start}
+    aside {position:sticky; top:calc(var(--top) + 20px); max-height:calc(100dvh - var(--top) - 32px); overflow:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; padding:2px 6px 12px 2px}
+    .nav-item {width:100%; text-align:left; font-size:14px; color:var(--body); justify-content:start; padding:9px 11px; gap:11px; border-radius:9px; min-height:42px}
+    .nav-item small {margin-left:auto; color:var(--muted); font-size:13px}
+    .nav-item[aria-pressed=true], .subnav [aria-pressed=true], .views [aria-pressed=true] {color:var(--accent); background:var(--selected); font-weight:650}
+    .nav-item[aria-pressed=true] small {color:inherit}
+    .nav-item .icon {color:var(--tint, currentColor)}
+    .nav-title {border-top:1px solid var(--border); padding:16px 10px 8px; margin-top:12px; color:var(--muted); font-size:13px; font-weight:600}
+    aside>a {display:block; color:var(--muted); font-size:13px; margin:16px 10px 0}
+    aside>a:hover {text-decoration:underline}
+    #menu, #closeMenu, #shade {display:none}
+    .sky {position:relative; isolation:isolate; overflow:hidden; border-radius:18px; color:white; background:#1d2e6c; padding:30px 34px; display:flex; flex-direction:column; justify-content:center; min-height:172px}
+    .sky>svg {position:absolute; inset:0; z-index:-1; width:100%; height:100%}
+    h1 {font-size:clamp(26px,2.45vw,36px); line-height:1.3; letter-spacing:-.7px}
+    #intro {margin:9px 0 17px; color:#edf1ff; font-size:15px}
+    .sync {display:flex; align-items:center; gap:6px; color:#d2ddff; font-size:12px}
+    .sync .icon {width:14px; height:14px}
+    .tools {margin:24px 0 16px; justify-content:space-between; gap:14px; flex-wrap:wrap}
+    h2 {font-size:20px; line-height:1.4; font-weight:650; overflow-wrap:anywhere}
+    #count {font-size:15px; font-weight:500; color:var(--muted); margin-left:9px}
+    .controls {gap:10px; font-size:13px; color:var(--body)}
+    select, .views {border:1px solid var(--border); border-radius:9px; background-color:var(--panel); height:36px}
+    select {padding:0 7px; max-width:148px}
+    .views {padding:3px; gap:2px}
+    .views button {width:32px; height:28px; border-radius:6px}
+    .views .icon {width:16px; height:16px}
+    .subnav {gap:8px; flex-wrap:wrap; margin-bottom:17px}
+    .subnav button {font-size:13px; padding:6px 12px; border-radius:8px; background:var(--panel); color:var(--body); border:1px solid var(--border)}
+    .subnav button:hover {border-color:var(--accent)}
+    #content {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+    article {padding:18px 19px 16px; background:var(--panel); border:1px solid var(--border); border-radius:13px; min-width:0; display:flex; flex-direction:column; gap:12px; box-shadow:0 2px 4px #18275604}
+    article:hover {border-color:color-mix(in srgb, var(--accent) 45%, var(--border))}
+    .repo {gap:11px; min-width:0}
+    .avatar {position:relative; flex:none; width:40px; height:40px; border-radius:10px; display:grid; place-items:center; background:var(--tag-bg); color:var(--tag-fg); font-size:18px; font-weight:bold; overflow:hidden}
+    .avatar img {position:absolute; inset:0; width:100%; height:100%; background:var(--panel)}
+    .name {min-width:0; overflow-wrap:anywhere; line-height:1.32}
+    .name strong {display:block; font-size:17px; letter-spacing:-.25px; font-weight:650}
+    .repo:hover strong {color:var(--accent); text-decoration:underline}
+    .name small {color:var(--muted); font-size:13px}
+    .repo .icon {align-self:flex-start; margin:3px 0 0 auto; width:15px; height:15px; color:var(--muted)}
+    article p {font-size:14px; line-height:1.7; color:var(--body); overflow-wrap:anywhere}
+    .meta {font-size:12px; margin-top:auto; flex-wrap:wrap; gap:6px 12px; color:var(--body); padding-top:4px}
+    .meta button {font-size:12px; border-radius:5px; padding:3px 7px; color:var(--tag-fg); background:var(--tag-bg); margin-right:auto; overflow-wrap:anywhere}
+    .meta button:hover {text-decoration:underline}
+    .lang, .stars {gap:5px; white-space:nowrap; font-size:12.5px}
+    .lang i {height:9px; width:9px; border-radius:50%}
+    .stars .icon {color:#de9114; fill:#ffca55; width:15px; height:15px}
+    #content.list {grid-template-columns:1fr; gap:0; background:var(--panel); border-radius:12px; border:1px solid var(--border)}
+    .list article {border:0; border-radius:0; background:none; box-shadow:none; display:grid; grid-template-columns:minmax(175px,26%) 1fr minmax(185px,28%); align-items:center; gap:20px}
+    .list article+article {border-top:1px solid var(--border)}
+    .list .meta {margin:0; padding:0}
+    .list .avatar {width:30px; height:30px; border-radius:8px}
+    .list .name strong {font-size:15px}
+    .list .repo .icon {display:none}
+    #empty {padding:60px 0; text-align:center; color:var(--muted)}
+    #reset {margin:16px auto; color:var(--accent); font-weight:bold}
+    #backTop {position:fixed; right:20px; bottom:22px; width:42px; height:42px; background:var(--panel); color:var(--accent); border:1px solid var(--border); box-shadow:0 3px 12px #1622501a; border-radius:50%}
+    @media (max-width:1220px) {
+      .frame {grid-template-columns:213px minmax(0,1fr); gap:22px; padding-inline:24px}
+      #content {grid-template-columns:repeat(2,minmax(0,1fr))}
+      .list article {grid-template-columns:minmax(160px,28%) 1fr}
+      .list .meta {grid-column:2}
+      .sky {padding:25px; min-height:158px}
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+    @media (max-width:960px) {
+      :root {--top:64px}
+      .frame {display:flex; gap:12px; padding-inline:18px}
+      main,.actions {flex:1; min-width:0}
+      #menu,#closeMenu {display:flex}
+      aside {display:none; position:fixed; inset:0 auto 0 0; z-index:6; width:min(305px,88vw); max-height:100dvh; padding:14px 18px 32px; background:var(--panel)}
+      #closeMenu {margin-left:auto}
+      body.open {overflow:hidden}
+      .open aside {display:block}
+      .open #shade {display:block; position:fixed; inset:0; background:#101b386b; z-index:5}
+      .search {margin-left:auto; width:min(62%,420px)}
+      .actions a {margin:0}
+      .layout {padding-top:18px}
     }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code {
-      font-family: var(--mono);
-      font-size: 0.85em;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
+    @media (max-width:700px) {
+      :root {--top:108px}
+      header .frame {padding-bottom:48px; position:relative; gap:8px}
+      .frame {padding-inline:14px}
+      .logo {font-size:21px; gap:6px}
+      .logo svg {width:30px;height:30px}
+      .actions {justify-content:end; gap:12px}
+      .actions a span,kbd {display:none}
+      .search {position:absolute; left:14px; right:14px; bottom:10px; width:auto; height:38px}
+      .search input {font-size:16px}
+      .layout {padding-top:14px}
+      .sky {min-height:136px; padding:20px; border-radius:12px; text-shadow:0 1px 4px #142650}
+      .sky>svg {width:145%; left:-45%}
+      .sky:after {content:''; position:absolute; inset:0; background:linear-gradient(90deg,#17295dd9,transparent 92%); z-index:-1}
+      h1 {font-size:23px}
+      #intro {font-size:13px; margin:6px 0 12px}
+      .tools {margin:18px 0 12px; gap:12px}
+      .controls {width:100%; gap:7px}
+      select {flex:1; max-width:none; width:0; padding:0 3px}
+      .views button {width:30px}
+      .subnav {gap:6px}
+      .subnav button {padding:6px 8px}
+      #content {grid-template-columns:1fr; gap:12px}
+      article {padding:16px; gap:10px}
+      .list article {display:flex; align-items:stretch; gap:6px; padding:13px}
+      .list .name small {margin-left:6px}
+      .list .name strong {display:inline}
+      .list article p {font-size:13px}
     }
-    .site-header {
-      border-bottom: 1px solid var(--border);
-      background-color: var(--surface);
-      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
-      background-size: 16px 16px;
-    }
-    .header-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 28px 24px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .brand-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-    .brand-tag {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 4px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid var(--border);
-    }
-    .site-header h1 {
-      margin: 0;
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-    .site-subtitle {
-      margin: 6px 0 0;
-      font-size: 0.92rem;
-      color: var(--text-muted);
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-link, .icon-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.84rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .btn-link:hover, .icon-btn:hover {
-      border-color: var(--border-strong);
-      background: var(--surface-subtle);
-      text-decoration: none;
-    }
-    .layout {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 260px minmax(0, 1fr);
-      gap: 28px;
-      align-items: start;
-    }
-    .sidebar {
-      position: sticky;
-      top: 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .sidebar-title {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding: 4px 10px 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-    .nav-list {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .nav-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      text-align: left;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 7px 10px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: background 0.12s, color 0.12s;
-    }
-    .nav-item:hover {
-      background: var(--surface-subtle);
-      color: var(--text);
-    }
-    .nav-item.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .nav-label {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .nav-count {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
-      opacity: 0.8;
-      flex-shrink: 0;
-    }
-    .main-col { min-width: 0; }
-    .toolbar {
-      position: sticky;
-      top: 12px;
-      z-index: 20;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .toolbar-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .search-wrap {
-      position: relative;
-      flex: 1;
-      min-width: 200px;
-    }
-    .search-input {
-      width: 100%;
-      height: 36px;
-      padding: 0 32px 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .search-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-    .clear-btn {
-      position: absolute;
-      right: 6px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      display: none;
-      padding: 4px 6px;
-      font-size: 0.9rem;
-    }
-    .clear-btn.visible { display: block; }
-    .select-ctrl {
-      height: 36px;
-      padding: 0 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
-    .view-switch {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--bg);
-    }
-    .view-btn {
-      height: 34px;
-      padding: 0 10px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      cursor: pointer;
-    }
-    .view-btn.active {
-      background: var(--surface-subtle);
-      color: var(--text);
-      font-weight: 600;
-    }
-    .mobile-pills {
-      display: none;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
-    .mobile-pills::-webkit-scrollbar { display: none; }
-    .pill {
-      flex-shrink: 0;
-      border: 1px solid var(--border);
-      background: var(--surface-subtle);
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-      font-weight: 600;
-    }
-    .status-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-      padding: 0 2px;
-    }
-    .cat-section { margin-bottom: 32px; }
-    .cat-header {
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .cat-title {
-      margin: 0;
-      font-size: 1.12rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .cat-count {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      background: var(--surface-subtle);
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      padding: 1px 8px;
-      border-radius: 999px;
-    }
-    .cat-intro {
-      margin: 6px 0 0;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-    .cat-intro strong { color: var(--text); font-weight: 600; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      transition: border-color 0.15s;
-    }
-    .card:hover { border-color: var(--accent); }
-    .repo-link {
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-      display: inline-block;
-    }
-    .repo-link:hover { color: var(--accent); }
-    .card-desc {
-      margin: 6px 0 0;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-    .card-desc strong { color: var(--text); font-weight: 600; }
-    .card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .lang-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .lang-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .star-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-family: var(--mono);
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      font-size: 0.76rem;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--star-bg);
-      color: var(--star);
-    }
-    .list-view {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .list-row {
-      display: grid;
-      grid-template-columns: minmax(210px, 280px) minmax(0, 1fr) auto;
-      gap: 14px;
-      align-items: center;
-      padding: 11px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .list-row:last-child { border-bottom: none; }
-    .list-row:hover { background: var(--surface-subtle); }
-    .list-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin: 0;
-    }
-    .list-desc strong { color: var(--text); font-weight: 600; }
-    .list-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-    .empty {
-      text-align: center;
-      padding: 56px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      color: var(--text-muted);
-    }
-    .reset-btn {
-      margin-top: 12px;
-      padding: 7px 14px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface-subtle);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 0.85rem;
-    }
-    .back-top {
-      position: fixed;
-      right: 20px;
-      bottom: 24px;
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 1rem;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 30;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-    .back-top.visible { display: flex; }
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; padding: 16px; gap: 16px; }
-      .sidebar { display: none; }
-      .mobile-pills { display: flex; }
-      .toolbar { top: 8px; }
-      .list-row { grid-template-columns: 1fr; gap: 6px; }
-      .list-meta { justify-content: space-between; }
-    }
-    @media (max-width: 600px) {
-      .header-inner { padding: 20px 16px 18px; }
-      .site-header h1 { font-size: 1.35rem; }
-      .grid { grid-template-columns: 1fr; }
+    @media (max-width:560px) {
+      .sky>svg {inset:auto -45px 0 auto; width:calc(100% + 45px); height:clamp(104px,32vw,136px); mask-image:linear-gradient(transparent,#000 25%)}
+      #intro {max-width:max(176px,100% - 130px); text-wrap:balance}
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div>
-        <div class="brand-row">
-          <span class="brand-tag">ARCHIVE / 223 REPOS</span>
-          <span class="brand-tag">2026-12-10</span>
-        </div>
-        <h1>StarsSort — GitHub Stars 分类索引</h1>
-        <p class="site-subtitle">ThreeBOOdy 的全部 223 个 GitHub Star 收藏项目，按 10 大技术主题整理并附中文简介</p>
-      </div>
-      <div class="header-actions">
-        <a class="btn-link" href="https://github.com/ThreeBOOdy/StarsSort" target="_blank" rel="noopener noreferrer">StarsSort 仓库</a>
-        <a class="btn-link" href="https://github.com/ThreeBOOdy?tab=stars" target="_blank" rel="noopener noreferrer">GitHub Stars</a>
-        <button id="themeToggle" class="icon-btn" type="button">🌓 主题</button>
+  <header>
+    <div class="frame">
+      <button class="square" id="menu" aria-label="打开分类目录" aria-controls="sidebar" aria-expanded="false" data-icon="menu"></button>
+      <a class="logo" href="./index.html" aria-label="StarsSort 首页">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#5265db" d="M20 1 26 13 39 15 29.5 24.5 32 38 20 31.5 8 38 10.5 24.5 1 15 14 13Z"/><path d="M3 31Q17 29 36 8Q28 29 3 31" fill="white"/><circle fill="#efad40" cx="34" cy="6" r="3.4"/></svg>
+        StarsSort
+      </a>
+      <div class="actions">
+        <label class="search"><span data-icon="search"></span><input type="search" id="searchInput" aria-label="搜索收藏" placeholder="搜索仓库、作者、分类或简介" autocomplete="off"><kbd>/</kbd></label>
+        <a href="https://github.com/ThreeBOOdy/StarsSort" target="_blank" rel="noopener noreferrer" aria-label="StarsSort 源码仓库">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.66 22.6c.58.1.8-.26.8-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.77 2.72 1.26 3.38.96.1-.75.41-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.19-3.12-.12-.3-.52-1.48.11-3.08 0 0 .97-.31 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.5 3.18-1.19 3.18-1.19.63 1.6.23 2.78.11 3.08.74.82 1.19 1.85 1.19 3.12 0 4.45-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.19c0 .3.21.67.8.56A11.6 11.6 0 0 0 12 .7"/></svg><span>GitHub</span>
+        </a>
+        <button id="themeToggle" class="square" aria-label="切换深浅主题"></button>
       </div>
     </div>
   </header>
-
-  <div class="layout">
-    <aside class="sidebar" aria-label="分类导航">
-      <div class="sidebar-title">主题分类</div>
-      <nav id="sidebarNav" class="nav-list"></nav>
+  <div class="frame layout">
+    <div id="shade"></div>
+    <aside id="sidebar" aria-label="收藏目录">
+      <button class="square" id="closeMenu" data-icon="close" aria-label="关闭分类目录"></button>
+      <nav id="sidebarNav" aria-label="主题分类"></nav>
+      <a href="https://github.com/ThreeBOOdy?tab=stars" target="_blank" rel="noopener noreferrer">查看 GitHub 原始收藏 ↗</a>
     </aside>
-
-    <main class="main-col">
-      <div class="toolbar">
-        <div class="toolbar-row">
-          <div class="search-wrap">
-            <input id="searchInput" class="search-input" type="search" placeholder="搜索仓库名、语言或中文简介..." autocomplete="off" />
-            <button id="clearBtn" class="clear-btn" type="button" aria-label="清空搜索">✕</button>
-          </div>
-          <select id="langSelect" class="select-ctrl" aria-label="按语言筛选">
-            <option value="all">全部语言</option>
+    <main>
+      <div class="sky">
+        <svg viewBox="0 0 1000 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2=".28" y2="1"><stop stop-color="#17295f"/><stop offset=".52" stop-color="#394fa4"/><stop offset="1" stop-color="#8475d6"/></linearGradient>
+            <radialGradient id="dusk" cx=".72" cy="1" r=".56" gradientTransform="translate(0 -1.6) scale(1 2.6)"><stop stop-color="#ffca95"/><stop offset=".26" stop-color="#e990bd"/><stop offset=".65" stop-color="#8576d9" stop-opacity=".45"/><stop offset="1" stop-color="#867ce0" stop-opacity="0"/></radialGradient>
+            <linearGradient id="veil"><stop stop-color="#17295f"/><stop offset="1" stop-color="#17295f" stop-opacity="0"/></linearGradient>
+            <linearGradient id="tail"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <path id="glint" fill="#fff5cd" d="M0 -7Q.5 -.6 5 0Q.6 .4 0 7Q-.5 .5 -5 0Q-.6 -.4 0 -7"/>
+            <path id="fir" d="M0 0 -3 9 -1 8 -5 15 -2 14 -7 22 7 22 2 14 5 15 1 8 3 9Z"/>
+          </defs>
+          <path fill="url(#sky)" d="M0 0h1000v180H0z"/><path fill="url(#dusk)" d="M0 0h1000v180H0z"/>
+          <g id="starlight" fill="#fff"/>
+          <g fill="url(#tail)"><path d="m600 56 121-53-119 55z"/><path d="m883 28 86-37-85 38z"/><path d="m458 90 68-30-67 31z"/></g>
+          <g stroke="#d0d8fe" stroke-width=".9" fill="none" opacity=".55"><path d="m485 36 46 10 26 33 56 5 29 17 16-33-45 16"/></g>
+          <g fill="#fff"><circle cx="485" cy="36" r="2"/><circle cx="531" cy="46" r="2.5"/><circle cx="557" cy="79" r="1.7"/><circle cx="613" cy="84" r="2.2"/><circle cx="642" cy="101" r="1.7"/><circle cx="658" cy="68" r="2"/></g>
+          <use href="#glint" x="531" y="46"/><use href="#glint" x="600" y="57"/><use href="#glint" x="775" y="26"/><use href="#glint" x="924" y="61"/><use href="#glint" x="706" y="90"/>
+          <path fill="#8073c3" d="M180 180 420 98 450 111 472 108 525 133 562 127 594 139 626 118 649 128 683 108 712 125 745 115 770 124 913 84 1000 122V180Z"/>
+          <path fill="#565caa" d="M230 180 420 127 453 132 489 117 524 136 540 134 604 155 640 146 664 150 715 133 729 135 754 127 792 141 875 110 902 114 949 87 962 93 1000 75V180Z"/>
+          <path fill="#374780" d="M0 180 315 118 400 142 441 137 493 149 519 145 600 168 665 164 762 147 890 141 1000 100V180Z"/>
+          <g fill="#162955">
+            <path d="M600 180Q729 158 758 139L789 127 820 123 867 119 893 132 931 141 1000 122V180Z"/>
+            <path d="M803 127V95H865V126M808 91a26 26 0 0 1 52 0Z"/>
+            <rect x="799" y="90" width="69" height="7" rx="2"/>
+            <path d="M823 75 777 46 783 35 832 65Z"/><path d="m771 45 9-15 8 5-9 15z"/>
+            <path d="M856 86Q852 66 833 66M809 89Q812 68 831 66" fill="none" stroke="#f4bad7" stroke-width="1.8"/>
+            <path d="M801 94H865M807 101H861" stroke="#777cbd"/>
+            <path fill="#ffcf85" d="M812 107h4v7h-4zM820 107h4v7h-4zM840 107h4v7h-4zM848 107h4v7h-4z"/>
+            <path d="M876 126V87M871 100H881" stroke="#162955" stroke-width="2"/><circle fill="#ffb0a1" cx="876" cy="87" r="1.6"/>
+            <use href="#fir" transform="translate(787 110) scale(1.2)"/><use href="#fir" x="773" y="120"/><use href="#fir" transform="translate(899 101) scale(1.7)"/><use href="#fir" x="913" y="117"/>
+          </g>
+          <g fill="#101f45">
+            <path d="M0 135 308 148 377 141 458 154 484 150 552 167 675 180H0ZM790 180Q894 162 1000 125V180Z"/>
+            <use href="#fir" transform="translate(973 80) scale(3)"/><use href="#fir" transform="translate(949 107) scale(2)"/><use href="#fir" transform="translate(991 91) scale(2.5)"/><use href="#fir" x="928" y="130"/><use href="#fir" transform="translate(465 119) scale(2)"/><use href="#fir" transform="translate(486 131) scale(1.3)"/>
+          </g>
+          <path fill="url(#veil)" d="M0 0h570v180H0z"/>
+        </svg>
+        <h1>GitHub 星标收藏</h1>
+        <p id="intro"></p>
+        <div class="sync"><span data-icon="calendar"></span><span id="date"></span></div>
+      </div>
+      <div class="tools">
+        <h2 aria-live="polite"><span id="heading">全部项目</span><span id="count"></span></h2>
+        <div class="controls">
+          <select id="langSelect" aria-label="按语言筛选"><option value="">全部语言</option></select>
+          <select id="sortSelect" aria-label="排序方式">
+            <option value="recent">最近收藏</option><option value="popular">Star 从高到低</option>
+            <option value="ascending">Star 从低到高</option><option value="name">名称 A–Z</option>
           </select>
-          <select id="sortSelect" class="select-ctrl" aria-label="排序方式">
-            <option value="star-desc">按 Star 降序</option>
-            <option value="star-asc">按 Star 升序</option>
-            <option value="name-asc">按名称 A-Z</option>
-          </select>
-          <div class="view-switch" role="group" aria-label="视图切换">
-            <button class="view-btn active" data-view="grid" type="button">卡片</button>
-            <button class="view-btn" data-view="list" type="button">清单</button>
+          <div class="views" role="group" aria-label="项目视图">
+            <button data-view="grid" data-icon="grid" aria-pressed="true" aria-label="卡片视图" title="卡片视图"></button>
+            <button data-view="list" data-icon="list" aria-pressed="false" aria-label="清单视图" title="清单视图"></button>
           </div>
         </div>
-        <div id="categoryPills" class="mobile-pills"></div>
       </div>
-
-      <div class="status-line">
-        <span id="statusText">加载中...</span>
-      </div>
+      <nav class="subnav" id="subnav" aria-label="小类" hidden></nav>
       <div id="content"></div>
+      <div id="empty" hidden><p>没有匹配的项目，试试换个关键词或放宽筛选条件。</p><button id="reset">清空所有筛选</button></div>
+      <noscript>请启用 JavaScript，或前往 <a href="https://github.com/ThreeBOOdy/StarsSort#目录导航">README 分类目录</a>。</noscript>
     </main>
   </div>
-
-  <button id="backTop" class="back-top" type="button" aria-label="回到顶部">↑</button>
-
-  <script id="stars-data" type="application/json">[{"category": "1. AI Agent 框架、工作台与插件生态", "intro": "AI Agent 运行底座、多智能体编排、桌面端工作台、大模型网关、工作流自动化及插件生态。（共 **35** 个项目，按 Star 数降序排列）", "count": 35, "items": [{"name": "openclaw/openclaw", "url": "https://github.com/openclaw/openclaw", "lang": "TypeScript", "stars": "395.9k", "desc": "全平台个人 AI 助理基础设施（“龙虾”生态），支持本地化控制与多渠道扩展"}, {"name": "deepseek-ai/deepseek-harness", "url": "https://github.com/deepseek-ai/deepseek-harness", "lang": "TypeScript", "stars": "292.7k", "desc": "DeepSeek 官方开源的“万物皆插件”智能体底座与扩展框架（DeepSeek Harness）"}, {"name": "NousResearch/hermes-agent", "url": "https://github.com/NousResearch/hermes-agent", "lang": "Python", "stars": "269.7k", "desc": "Nous Research 开源的自进化个人 AI Agent 框架，随交互持续成长并沉淀经验"}, {"name": "n8n-io/n8n", "url": "https://github.com/n8n-io/n8n", "lang": "TypeScript", "stars": "213.6k", "desc": "支持自托管与 AI 原生能力的可视化工作流自动化平台，内置 400+ 服务集成"}, {"name": "earendil-works/pi", "url": "https://github.com/earendil-works/pi", "lang": "TypeScript", "stars": "126.5k", "desc": "轻量级 AI Agent 工具包，集成统一 LLM API、Agent 循环、TUI 与编程助手 CLI"}, {"name": "thedotmack/claude-mem", "url": "https://github.com/thedotmack/claude-mem", "lang": "TypeScript", "stars": "122.4k", "desc": "跨会话 AI Agent 持久化记忆层，自动捕获、压缩并在后续会话注入上下文（适配多款编码工具）"}, {"name": "Ebony-Vinyl/dsh-our-free-model", "url": "https://github.com/Ebony-Vinyl/dsh-our-free-model", "lang": "JavaScript", "stars": "96.5k", "desc": "DeepSeek Harness (DSH) 免费模型插件，无需登录或 API Key 即可调用 DeepSeek/Kimi 等前沿模型"}, {"name": "ruvnet/ruflo", "url": "https://github.com/ruvnet/ruflo", "lang": "TypeScript", "stars": "83.8k", "desc": "支持多智能体群体（Swarm）编排、自适应记忆与向量 RAG 的开源 Agent Harness 平台"}, {"name": "HKUDS/CLI-Anything", "url": "https://github.com/HKUDS/CLI-Anything", "lang": "Python", "stars": "72.2k", "desc": "将任意传统软件转化为 AI Agent 原生命令行工具（CLI）的开源项目"}, {"name": "HKUDS/nanobot", "url": "https://github.com/HKUDS/nanobot", "lang": "Python", "stars": "50.7k", "desc": "香港大学数据智能实验室开源的超轻量级个人 AI Agent 助手"}, {"name": "LibreChat-AI/LibreChat", "url": "https://github.com/LibreChat-AI/LibreChat", "lang": "TypeScript", "stars": "48.0k", "desc": "开源自托管多模型 AI 统一聊天与 Agent 平台，支持 MCP、Skills、代码解释器与多用户权限"}, {"name": "yetone/magpie", "url": "https://github.com/yetone/magpie", "lang": "Go", "stars": "47.3k", "desc": "聚合多款付费 AI 编程订阅额度（Claude/Codex/GLM/Kimi 等），在额度耗尽时自动无缝切换"}, {"name": "volcengine/OpenViking", "url": "https://github.com/volcengine/OpenViking", "lang": "Python", "stars": "43.4k", "desc": "字节火山引擎开源的 AI Agent 自进化上下文数据库，统一管理记忆、知识 RAG 与 Skills"}, {"name": "ccch1mneyyy/dsh-Go", "url": "https://github.com/ccch1mneyyy/dsh-Go", "lang": "Dart", "stars": "42.0k", "desc": "移动端 DeepSeek Harness 客户端，支持在手机本机运行并远程遥控电脑端任务"}, {"name": "anywhere-labs/dsh-desktop", "url": "https://github.com/anywhere-labs/dsh-desktop", "lang": "TypeScript", "stars": "37.5k", "desc": "面向 DeepSeek Harness (DSH) 插件生态的现代化桌面端工作台"}, {"name": "rohitg00/agentmemory", "url": "https://github.com/rohitg00/agentmemory", "lang": "TypeScript", "stars": "30.8k", "desc": "基于真实基准测试的 AI 编程智能体持久化记忆层"}, {"name": "sipeed/picoclaw", "url": "https://github.com/sipeed/picoclaw", "lang": "Go", "stars": "30.2k", "desc": "矽速科技开源的极简超快轻量级个人 Agent，支持随处部署自动化日常任务"}, {"name": "vercel-labs/agent-desktop", "url": "https://github.com/vercel-labs/agent-desktop", "lang": "Rust", "stars": "28.7k", "desc": "Vercel Labs 推出的 AI Agent 桌面操控（Computer Use）CLI 工具"}, {"name": "awesome-dsh-plugin/awesome-dsh-plugin", "url": "https://github.com/awesome-dsh-plugin/awesome-dsh-plugin", "lang": "JavaScript", "stars": "26.5k", "desc": "DeepSeek Harness (dsh) 精选插件与扩展资源导航列表"}, {"name": "andrewyng/openworker", "url": "https://github.com/andrewyng/openworker", "lang": "Python", "stars": "22.6k", "desc": "吴恩达团队开源的 AI 办公协同桌面端与 Harness SDK，支持本地/云端模型与沙盒审批"}, {"name": "NanmiCoder/cc-haha", "url": "https://github.com/NanmiCoder/cc-haha", "lang": "TypeScript", "stars": "15.8k", "desc": "本地优先的 Claude Code / AI Agent 桌面工作台，支持多 Agent 协作、Git Worktree 与微信/飞书远程控制"}, {"name": "EverMind-AI/EverOS", "url": "https://github.com/EverMind-AI/EverOS", "lang": "Python", "stars": "14.1k", "desc": "本地优先、原生 Markdown 的跨应用 AI Agent 便携式自进化记忆层"}, {"name": "MemTensor/MemOS", "url": "https://github.com/MemTensor/MemOS", "lang": "TypeScript", "stars": "12.6k", "desc": "面向 LLM 与 AI Agent 的自进化记忆操作系统，支持混合检索、跨任务技能复用与 DSH 集成"}, {"name": "zhu1090093659/dsh-web", "url": "https://github.com/zhu1090093659/dsh-web", "lang": "TypeScript", "stars": "10.8k", "desc": "DeepSeek Harness (DSH) Web 插件聚合生态与创意工坊分发平台"}, {"name": "Devin-AXIS/iPolloWork", "url": "https://github.com/Devin-AXIS/iPolloWork", "lang": "TypeScript", "stars": "7.6k", "desc": "基于 DeepSeek Harness 构建的人机与多智能体企业级协同工作平台"}, {"name": "liustack/modlens", "url": "https://github.com/liustack/modlens", "lang": "TypeScript", "stars": "5.2k", "desc": "DeepSeek Harness 外挂视觉插件，为纯文本大模型提供图片 OCR、版面与语义结构化 JSON 解析"}, {"name": "zhukunpenglinyutong/desktop-cc-gui", "url": "https://github.com/zhukunpenglinyutong/desktop-cc-gui", "lang": "TypeScript", "stars": "4.7k", "desc": "基于 Tauri 的多引擎 AI 编程桌面客户端，统一管理 Claude Code、Codex、Gemini 等"}, {"name": "AlexAnys/awesome-openclaw-usecases-zh", "url": "https://github.com/AlexAnys/awesome-openclaw-usecases-zh", "lang": "-", "stars": "4.5k", "desc": "OpenClaw 中文真实用例大全，收录 50 个覆盖办公、创作、运维与知识管理的本土化场景"}, {"name": "crafter-station/petdex", "url": "https://github.com/crafter-station/petdex", "lang": "TypeScript", "stars": "4.4k", "desc": "面向 Codex / Claude Code / DSH 等终端助手的动态像素桌面宠物公共画廊"}, {"name": "mergisi/awesome-openclaw-agents", "url": "https://github.com/mergisi/awesome-openclaw-agents", "lang": "HTML", "stars": "4.1k", "desc": "收录 197 个生产级 OpenClaw 智能体配置模板（SOUL.md），涵盖 24 个分类"}, {"name": "Tiger3807861189/J-Space-Cognition-Suite", "url": "https://github.com/Tiger3807861189/J-Space-Cognition-Suite", "lang": "Python", "stars": "3.0k", "desc": "模型无关的推理时认知控制套件，增强 AI Agent 在长程任务中的深度推理、校验与恢复能力"}, {"name": "OpenBMB/StaffDeck", "url": "https://github.com/OpenBMB/StaffDeck", "lang": "TypeScript", "stars": "2.4k", "desc": "面壁智能开源的企业级数字员工管理与协作平台"}, {"name": "memorax-ai/memorax-code", "url": "https://github.com/memorax-ai/memorax-code", "lang": "JavaScript", "stars": "2.3k", "desc": "AI 编程记忆插件，将工程经验、仓库知识与个人工作习惯沉淀为跨任务长期记忆"}, {"name": "qufei1993/skills-hub", "url": "https://github.com/qufei1993/skills-hub", "lang": "Rust", "stars": "1.9k", "desc": "基于 Tauri + Rust 的跨平台 Agent Skills 桌面管理中心，一键同步到多个 AI 编程工具"}, {"name": "weiwenhao/dudu", "url": "https://github.com/weiwenhao/dudu", "lang": "HTML", "stars": "202", "desc": "基于 DeepSeek Harness (DSH) 的多智能体高效协作助手"}]}, {"category": "2. Agent Skills 技能库与开发提效", "intro": "面向 Claude Code / Codex / OpenClaw 等编码助手的通用技能库、架构绘图、代码工程、测试与求职工具。（共 **29** 个项目，按 Star 数降序排列）", "count": 29, "items": [{"name": "morluto/rea", "url": "https://github.com/morluto/rea", "lang": "TypeScript", "stars": "494.8k", "desc": "全能逆向工程与代码重构工具，支持从应用行为到底层原生二进制程序的逆向分析"}, {"name": "mattpocock/skills", "url": "https://github.com/mattpocock/skills", "lang": "Shell", "stars": "343.7k", "desc": "Matt Pocock 开源的实战型 AI 编程工程 Skills 精选集"}, {"name": "tt-a1i/archify", "url": "https://github.com/tt-a1i/archify", "lang": "JavaScript", "stars": "106.9k", "desc": "将任意想法、方案或代码库转化为 10 类交互式架构图、演示视频或单页解读的 Agent Skill"}, {"name": "cathrynlavery/diagram-design", "url": "https://github.com/cathrynlavery/diagram-design", "lang": "HTML", "stars": "81.1k", "desc": "面向主流 AI 编码工具的编辑级图表设计 Skill，内置 54 种 HTML+SVG 图表模板"}, {"name": "ai-job-search-dev/ai-job-search", "url": "https://github.com/ai-job-search-dev/ai-job-search", "lang": "Python", "stars": "75.3k", "desc": "基于 Claude Code 的本地 AI 求职辅助框架，涵盖岗位评估、简历定制、求职信与面试准备"}, {"name": "Nutlope/hallmark", "url": "https://github.com/Nutlope/hallmark", "lang": "CSS", "stars": "69.0k", "desc": "面向 Claude Code / Cursor / Codex 的反 AI 庸俗设计（Anti-AI-slop）前端美学技能"}, {"name": "emilkowalski/skills", "url": "https://github.com/emilkowalski/skills", "lang": "Markdown", "stars": "64.2k", "desc": "著名交互设计师 Emil Kowalski 面向设计师与前端工程师的 Agent Skills"}, {"name": "obsidianmd/obsidian-skills", "url": "https://github.com/obsidianmd/obsidian-skills", "lang": "Shell", "stars": "57.7k", "desc": "Obsidian 官方 Agent Skills，教会智能体操作 Markdown、Bases 与 JSON Canvas"}, {"name": "storytold/craft-anything", "url": "https://github.com/storytold/craft-anything", "lang": "Rust", "stars": "51.1k", "desc": "《Craft Anything》：拆解各类经典软件底层原理并从零亲手实现的开源项目"}, {"name": "JCodesMore/ai-website-cloner-template", "url": "https://github.com/JCodesMore/ai-website-cloner-template", "lang": "TypeScript", "stars": "40.9k", "desc": "使用 AI 编码智能体一键复刻任意网站的 Next.js + Tailwind 模板项目"}, {"name": "alchaincyf/nuwa-skill", "url": "https://github.com/alchaincyf/nuwa-skill", "lang": "Python", "stars": "40.1k", "desc": "《女娲 Skill》：蒸馏任意专家或历史人物的心智模型、决策启发式与表达风格"}, {"name": "iOfficeAI/OfficeCLI", "url": "https://github.com/iOfficeAI/OfficeCLI", "lang": "C#", "stars": "33.9k", "desc": "专为 AI Agent 打造的开源单文件 CLI 办公套件，无需安装 Office 即可读写和自动化处理 Word/Excel/PPT"}, {"name": "titanwings/distilly", "url": "https://github.com/titanwings/distilly", "lang": "Python", "stars": "27.1k", "desc": "将人类专家的思维方式与工作流蒸馏为可复用 AI Agent Skills 的元技能工具"}, {"name": "2025Emma/vibe-coding-cn", "url": "https://github.com/2025Emma/vibe-coding-cn", "lang": "Python", "stars": "23.3k", "desc": "中文 Vibe Coding（AI 编程）实战指南、提示词规范与最佳实践集合"}, {"name": "handsomestWei/patent-disclosure-skill", "url": "https://github.com/handsomestWei/patent-disclosure-skill", "lang": "Python", "stars": "14.2k", "desc": "《中国专利 Skill》：辅助专利挖掘、发明/实用/外观交底书编写与审查答复"}, {"name": "anbeime/skill", "url": "https://github.com/anbeime/skill", "lang": "Python", "stars": "10.3k", "desc": "全网高频更新的 AI Agent Skills 商店与导航，自动聚合 GitHub 上万个技能包"}, {"name": "EL4CTEO/fast-anything", "url": "https://github.com/EL4CTEO/fast-anything", "lang": "Rust", "stars": "7.2k", "desc": "精准性能优化工具流：定位程序最慢的 5% 热点函数并用 AI 迁移至 Rust 重写验证"}, {"name": "google-gemini/demolab", "url": "https://github.com/google-gemini/demolab", "lang": "JavaScript", "stars": "6.4k", "desc": "Google Gemini 官方演示项目的 Skills、提示词与复现脚本库"}, {"name": "DeadInternetStudios/100x-engineer-skill", "url": "https://github.com/DeadInternetStudios/100x-engineer-skill", "lang": "JavaScript", "stars": "5.9k", "desc": "前 Cursor 工程师编写的 Agent Skill，将提示词转化为经过形式化验证的生产级代码"}, {"name": "ai-boost/awesome-harness-engineering", "url": "https://github.com/ai-boost/awesome-harness-engineering", "lang": "Python", "stars": "5.3k", "desc": "AI Agent Harness 工程精选资源列表，涵盖工具、模式、评测、记忆、MCP 与编排"}, {"name": "pierridotite/mobile-agent-testers", "url": "https://github.com/pierridotite/mobile-agent-testers", "lang": "Python", "stars": "4.2k", "desc": "利用 20 个并行 Claude Code 智能体在 iOS/Android 模拟器上执行自动化 UI/功能测试"}, {"name": "HughYau/qiushi-skill", "url": "https://github.com/HughYau/qiushi-skill", "lang": "JavaScript", "stars": "4.0k", "desc": "《求是 Skill》：将调查研究与实践验证方法论融入 AI Agent 工作流"}, {"name": "foryourhealth111-pixel/Vibe-Skills", "url": "https://github.com/foryourhealth111-pixel/Vibe-Skills", "lang": "Python", "stars": "3.9k", "desc": "AI Agent 智能技能路由与工作流编排框架，显著提升多技能任务准确率并降低 Token 消耗"}, {"name": "wesammustafa/Claude-Code-Quest", "url": "https://github.com/wesammustafa/Claude-Code-Quest", "lang": "JavaScript", "stars": "3.8k", "desc": "分级式 Claude Code 实战指南（入门到进阶），含可验证练习与权威引用"}, {"name": "qqxpee/antigravity2-cn", "url": "https://github.com/qqxpee/antigravity2-cn", "lang": "JavaScript", "stars": "3.7k", "desc": "Antigravity 2.x 零依赖纯 Node.js 三语汉化套件，支持面板汉化与启动保护"}, {"name": "software-mansion/argent", "url": "https://github.com/software-mansion/argent", "lang": "TypeScript", "stars": "3.3k", "desc": "面向 iOS/Android/Web/macOS/TV 应用的 AI Agent 开发、UI 驱动、E2E 测试与性能分析工具"}, {"name": "wquguru/harness-books", "url": "https://github.com/wquguru/harness-books", "lang": "Python", "stars": "3.3k", "desc": "两册《Harness 工程》开源电子书，系统讲解 Claude Code 与 Codex 的上下文治理与多智能体校验"}, {"name": "ReScienceLab/opc-skills", "url": "https://github.com/ReScienceLab/opc-skills", "lang": "Python", "stars": "2.0k", "desc": "面向独立创业者/一人公司（Solopreneurs）的 Agent Skills 集合（含 SEO/GEO 等）"}, {"name": "panxunying/ai-coding-welfare", "url": "https://github.com/panxunying/ai-coding-welfare", "lang": "JavaScript", "stars": "1.5k", "desc": "AI Coding 福利站导航：Claude Code / Codex 免费 API 中转站与公益站合集及一键配置脚本"}]}, {"category": "3. AI 视频制作、短剧与数字人", "intro": "一站式 AI 短剧/漫剧生产平台、视频克隆与自动剪辑、动态图形、实时数字人及语音合成 (TTS)。（共 **25** 个项目，按 Star 数降序排列）", "count": 25, "items": [{"name": "OpenMontageInc/OpenMontage", "url": "https://github.com/OpenMontageInc/OpenMontage", "lang": "Python", "stars": "86.7k", "desc": "开源智能体视频制作系统，集成 12 条生产流水线、100+ 工具与 700+ 制作技能文件"}, {"name": "OpenBMB/VoxCPM", "url": "https://github.com/OpenBMB/VoxCPM", "lang": "Python", "stars": "43.8k", "desc": "面壁智能开源无 Tokenizer 多语言语音合成大模型，支持创意音色设计与高保真声音克隆"}, {"name": "hypit-ai/hypit", "url": "https://github.com/hypit-ai/hypit", "lang": "TypeScript", "stars": "33.0k", "desc": "AI Agent 驱动的爆款视频复刻工作流，一条命令完成换脸、改台词、换 B-roll 并批量生成变体"}, {"name": "browser-use/video-use", "url": "https://github.com/browser-use/video-use", "lang": "Python", "stars": "32.1k", "desc": "由 browser-use 出品的通过编程智能体进行视频剪辑的工具"}, {"name": "lemomo-ai/lemo-opuscar", "url": "https://github.com/lemomo-ai/lemo-opuscar", "lang": "JavaScript", "stars": "27.5k", "desc": "用纯代码渲染电影级短片的 Claude Code 风格工具箱，内置 99 种现成影视视觉风格"}, {"name": "Vincentwei1021/video-shotcraft", "url": "https://github.com/Vincentwei1021/video-shotcraft", "lang": "TypeScript", "stars": "26.1k", "desc": "基于 Remotion 的 AI 视频制作 Skill，内置 124 个镜头配方与 150 种动效预览，支持导出剪映"}, {"name": "HBAI-Ltd/Toonflow-app", "url": "https://github.com/HBAI-Ltd/Toonflow-app", "lang": "TypeScript", "stars": "24.1k", "desc": "Toonflow 开源 AI 短剧/漫剧创作平台，融合无限画布、智能分镜与多模型图像/视频生成"}, {"name": "zhouxiaoka/autoclip", "url": "https://github.com/zhouxiaoka/autoclip", "lang": "Python", "stars": "23.6k", "desc": "开源本地优先 AI 长视频切片工具（OpusClip 替代品），自动剪辑播客/访谈并生成字幕与封面"}, {"name": "nexu-io/openmotion", "url": "https://github.com/nexu-io/openmotion", "lang": "TypeScript", "stars": "19.4k", "desc": "开源动态图形（Motion Graphics）智能体视频工作室，支持参考视频转可编辑动画与品牌套件"}, {"name": "chatfire-AI/huobao-drama", "url": "https://github.com/chatfire-AI/huobao-drama", "lang": "TypeScript", "stars": "18.3k", "desc": "《火宝短剧》：一句话从剧本到成片全自动化的开源 AI 一站式短剧生成平台"}, {"name": "duixcom/Duix-Avatar", "url": "https://github.com/duixcom/Duix-Avatar", "lang": "C", "stars": "16.7k", "desc": "开源 AI 数字人工具包，支持离线数字人克隆与视频生成"}, {"name": "kajisho5/ffmpeg-skill", "url": "https://github.com/kajisho5/ffmpeg-skill", "lang": "Python", "stars": "15.5k", "desc": "面向编程智能体的本地 FFmpeg 视频剪辑 MCP 与 Skill，集成 41 个剪辑、字幕与混音工具"}, {"name": "waooAI/waoowaoo", "url": "https://github.com/waooAI/waoowaoo", "lang": "TypeScript", "stars": "15.1k", "desc": "工业级可控 AI 影视生产平台，支持从短视频到实拍风格的好莱坞标准工作流"}, {"name": "lipku/LiveTalking", "url": "https://github.com/lipku/LiveTalking", "lang": "Python", "stars": "11.9k", "desc": "实时交互式流媒体数字人开源项目，支持多种口型同步与低延迟推流"}, {"name": "Emily2040/seedance-2.0", "url": "https://github.com/Emily2040/seedance-2.0", "lang": "Python", "stars": "8.6k", "desc": "基于 Seedance 2.0 的四模态 AI 影视制作全流程管线"}, {"name": "Forget-C/Jellyfish", "url": "https://github.com/Forget-C/Jellyfish", "lang": "Python", "stars": "7.6k", "desc": "开源 AI 短剧制作工作台，支持剧本拆解、分镜与角色一致性管理"}, {"name": "ArcReel/ArcReel", "url": "https://github.com/ArcReel/ArcReel", "lang": "Python", "stars": "7.5k", "desc": "AI Agent 驱动的可自部署视频工作台，将小说剧本转为分镜、视频与剪映草稿"}, {"name": "shinyobjectz/raea", "url": "https://github.com/shinyobjectz/raea", "lang": "TypeScript", "stars": "6.2k", "desc": "基于 Rust + Bevy 的“万物皆可渲染”引擎，让 AI 用 React/TS 生成视频、3D 与游戏并在本地 GPU 渲染"}, {"name": "ysharma3501/LuxTTS", "url": "https://github.com/ysharma3501/LuxTTS", "lang": "Python", "stars": "5.6k", "desc": "推理速度达 150 倍实时的轻量级高音质 TTS 语音克隆模型"}, {"name": "MemeCalculate/moyin-creator", "url": "https://github.com/MemeCalculate/moyin-creator", "lang": "TypeScript", "stars": "4.9k", "desc": "支持 Seedance 2.5 的 AI 影视生产级工具，实现剧本到成片全流程批量化"}, {"name": "lixiaoxiao9888-create/manju-laoli-skill", "url": "https://github.com/lixiaoxiao9888-create/manju-laoli-skill", "lang": "Python", "stars": "3.8k", "desc": "《漫剧老李》AIGC 短剧/漫剧全流程制作 Skill，含剧本、资产、三轨分镜与质检规则库"}, {"name": "wendy7756/AI-Video-Transcriber", "url": "https://github.com/wendy7756/AI-Video-Transcriber", "lang": "Python", "stars": "3.5k", "desc": "开源跨平台 AI 视频/播客转录与摘要工具，支持多语言"}, {"name": "tarpetos/mimvox", "url": "https://github.com/tarpetos/mimvox", "lang": "Rust", "stars": "1.9k", "desc": "完全本地运行的语音克隆与多语言视频配音工具（支持 60+ 语言）"}, {"name": "andyhuo520/vibe-knowledge", "url": "https://github.com/andyhuo520/vibe-knowledge", "lang": "JavaScript", "stars": "1.1k", "desc": "《Vibe 知识大赏》：将知识点转为带旁白与出处的精品知识短片的 Claude Code Skill（44 套风格）"}, {"name": "tgai521/Concat", "url": "https://github.com/tgai521/Concat", "lang": "Rust", "stars": "23", "desc": "基于 Rust 构建的开源剪映（CapCut）替代品"}]}, {"category": "4. AI 图像、PPT、设计与内容创作", "intro": "协同设计工作台、AI PPT 生成、营销文案、生图提示词库、小说创作、社媒图文与文本去 AI 味。（共 **18** 个项目，按 Star 数降序排列）", "count": 18, "items": [{"name": "VoltAgent/awesome-design-md", "url": "https://github.com/VoltAgent/awesome-design-md", "lang": "-", "stars": "138.2k", "desc": "主流品牌设计系统的 DESIGN.md 规范合集，放入项目即可让编程智能体生成一致风格的 UI"}, {"name": "nexu-io/open-design", "url": "https://github.com/nexu-io/open-design", "lang": "TypeScript", "stars": "111.7k", "desc": "开源本地优先的协同 AI 设计工作空间，一站式生成动效、原型、网页、PPT 与视频"}, {"name": "hugohe3/ppt-master", "url": "https://github.com/hugohe3/ppt-master", "lang": "Python", "stars": "83.5k", "desc": "由 AI 将文档或主题直接生成原生可编辑 PowerPoint (.pptx) 演示文稿，支持图表与配音"}, {"name": "coreyhaines31/marketingskills", "url": "https://github.com/coreyhaines31/marketingskills", "lang": "JavaScript", "stars": "65.4k", "desc": "面向 AI 编程助手的增长营销 Skills，涵盖转化率优化、文案、SEO 与数据分析"}, {"name": "freestylefly/awesome-gpt-image-2", "url": "https://github.com/freestylefly/awesome-gpt-image-2", "lang": "JavaScript", "stars": "36.5k", "desc": "GPT Image 2 / 2.5 提示词与 530+ 实战案例库，含可复用 Skills 与工业级模板"}, {"name": "alchaincyf/huashu-design", "url": "https://github.com/alchaincyf/huashu-design", "lang": "HTML", "stars": "32.0k", "desc": "《画枢设计》HTML 原生设计 Skill，一句话生成网页、App 原型、小红书图文、PPTX 与信息图（92 种风格）"}, {"name": "op7418/guizang-ppt-skill", "url": "https://github.com/op7418/guizang-ppt-skill", "lang": "HTML", "stars": "31.1k", "desc": "《归藏 PPT Skill》：生成杂志风与瑞士国际主义风格 HTML 网页 PPT 的 AI 技能"}, {"name": "op7418/Humanizer-zh", "url": "https://github.com/op7418/Humanizer-zh", "lang": "Python", "stars": "24.7k", "desc": "Humanizer 汉化版 Claude Code Skill，用于检测并消除中文文本中的 AI 生成痕迹"}, {"name": "wrong-nebula/sculta", "url": "https://github.com/wrong-nebula/sculta", "lang": "Rust", "stars": "16.0k", "desc": "1.2MB 纯 Rust 轻量级 3D B-rep 建模引擎与 MCP 服务，专为 AI Agent 打造的无头 Blender 替代品"}, {"name": "chuspeeism/dashi-ppt-skill", "url": "https://github.com/chuspeeism/dashi-ppt-skill", "lang": "JavaScript", "stars": "11.7k", "desc": "生成浏览器可编辑演示文稿的 AI Skill，支持多主题并导出 HTML/PDF/PPTX"}, {"name": "Narcooo/inkos", "url": "https://github.com/Narcooo/inkos", "lang": "TypeScript", "stars": "11.7k", "desc": "面向小说、剧本、翻译与互动游戏的 AI 故事创作智能体"}, {"name": "yang0/handraw-style", "url": "https://github.com/yang0/handraw-style", "lang": "HTML", "stars": "8.7k", "desc": "手绘风格编号画廊与中英双语生图提示词 Skill"}, {"name": "op7418/guizang-social-card-skill", "url": "https://github.com/op7418/guizang-social-card-skill", "lang": "HTML", "stars": "8.5k", "desc": "Claude Code / Codex 技能：一键生成小红书多图轮播与公众号 21:9+1:1 封面对（HTML 转 PNG）"}, {"name": "PenglongHuang/chinese-novelist-skill", "url": "https://github.com/PenglongHuang/chinese-novelist-skill", "lang": "JavaScript", "stars": "6.2k", "desc": "开源长篇中文小说写作 Skill，支持三层问答、创作记忆、悬念钩子与 10-50 章连载生成"}, {"name": "Zeejay0/gathered-scenes-zine-skill", "url": "https://github.com/Zeejay0/gathered-scenes-zine-skill", "lang": "Python", "stars": "5.7k", "desc": "《拾景纸刊》Codex 生图 Skill，通过“实景拼贴”与“影像蒸馏”两种路径将照片转为纸刊风格作品"}, {"name": "ZJU-REAL/Easel", "url": "https://github.com/ZJU-REAL/Easel", "lang": "Python", "stars": "5.3k", "desc": "浙大 REAL 实验室开源的社交媒体 AI Agent，覆盖热点发现、创作与跨平台发布分析"}, {"name": "xikhar/papercraft", "url": "https://github.com/xikhar/papercraft", "lang": "JavaScript", "stars": "4.0k", "desc": "用于构建立体纸雕（Pop-up Papercraft）风格网页、游戏与动画的 Agent Skill"}, {"name": "zubair-trabzada/ai-marketing-claude", "url": "https://github.com/zubair-trabzada/ai-marketing-claude", "lang": "Python", "stars": "3.0k", "desc": "面向 Claude Code 的 AI 营销套件，含 15 个并行子智能体技能覆盖 SEO、文案、广告与竞品分析"}]}, {"category": "5. 网页爬虫、浏览器自动化与信息雷达", "intro": "AI 网页抓取框架、反检测无头浏览器、全网热点与舆情监控雷达、跨平台内容采集与搬运。（共 **19** 个项目，按 Star 数降序排列）", "count": 19, "items": [{"name": "firecrawl/firecrawl", "url": "https://github.com/firecrawl/firecrawl", "lang": "TypeScript", "stars": "218.7k", "desc": "为 AI Agent 提供网页抓取、全文转 Markdown 与全网搜索的知识基础设施"}, {"name": "browser-use/browser-use", "url": "https://github.com/browser-use/browser-use", "lang": "Python", "stars": "123.1k", "desc": "高隐匿性 AI Agent 浏览器自动化基础设施，擅长绕过反爬验证执行网页任务"}, {"name": "Panniantong/Agent-Reach", "url": "https://github.com/Panniantong/Agent-Reach", "lang": "Python", "stars": "119.1k", "desc": "零 API 费用的 AI Agent 全网信息读取 CLI，支持 X、Reddit、YouTube、B站、小红书等"}, {"name": "D4Vinci/Scrapling", "url": "https://github.com/D4Vinci/Scrapling", "lang": "Python", "stars": "108.7k", "desc": "高性能隐匿式 Python 网页爬虫框架，兼顾单次请求与全站抓取并支持 MCP"}, {"name": "unclecode/crawl4ai", "url": "https://github.com/unclecode/crawl4ai", "lang": "Python", "stars": "88.7k", "desc": "面向 AI Agent 与 RAG 的开源网页爬虫与数据提取引擎，支持自托管与结构化 Markdown 输出"}, {"name": "mvanhorn/last30days-skill", "url": "https://github.com/mvanhorn/last30days-skill", "lang": "Python", "stars": "82.9k", "desc": "面向 AI Agent 的全网社交舆情检索 Skill，自动调研 Reddit、X、YouTube、TikTok 等 15+ 平台近 30 天讨论"}, {"name": "NanmiCoder/MediaCrawler", "url": "https://github.com/NanmiCoder/MediaCrawler", "lang": "-", "stars": "72.1k", "desc": "知名多平台自媒体数据爬虫项目（注：该仓库已归档并永久停止维护、清空代码）（已归档）"}, {"name": "scrapy/scrapy", "url": "https://github.com/scrapy/scrapy", "lang": "Python", "stars": "65.9k", "desc": "Python 经典高速网页爬虫与数据抓取框架"}, {"name": "sansan0/TrendRadar", "url": "https://github.com/sansan0/TrendRadar", "lang": "TypeScript", "stars": "64.3k", "desc": "AI 驱动的多平台热点与舆情监控雷达，支持 RSS、MCP 对话分析与微信/飞书/TG 智能推送"}, {"name": "jackwener/OpenCLI", "url": "https://github.com/jackwener/OpenCLI", "lang": "JavaScript", "stars": "33.0k", "desc": "将任意网站变成命令行工具并为 AI Agent 自动化操作已登录 Chrome 的开源项目（内置 170+ 站点适配器）"}, {"name": "apify/crawlee", "url": "https://github.com/apify/crawlee", "lang": "TypeScript", "stars": "26.7k", "desc": "Node.js/TypeScript 网页抓取与浏览器自动化库，兼容 Playwright/Puppeteer 与代理轮换"}, {"name": "lexmount/moli", "url": "https://github.com/lexmount/moli", "lang": "Rust", "stars": "25.0k", "desc": "基于 Rust 构建的轻量高速、高兼容性 AI Agent 无头浏览器"}, {"name": "newsnext/newsnow", "url": "https://github.com/newsnext/newsnow", "lang": "TypeScript", "stars": "22.7k", "desc": "界面优雅的实时全网热点新闻聚合阅读器"}, {"name": "Thysrael/Horizon", "url": "https://github.com/Thysrael/Horizon", "lang": "Python", "stars": "15.8k", "desc": "开源 AI 个人新闻雷达，自动抓取并生成中英双语每日简报"}, {"name": "fqscfqj/Y2A-Auto", "url": "https://github.com/fqscfqj/Y2A-Auto", "lang": "Python", "stars": "5.5k", "desc": "YouTube 到 AcFun / B站自动化搬运工具，支持 AI 翻译、字幕生成与内容审核"}, {"name": "3441293738/creatorhub", "url": "https://github.com/3441293738/creatorhub", "lang": "Python", "stars": "4.9k", "desc": "多平台内容监控、采集与搬运 Web 面板，统一管理抖音、小红书、B站、TikTok、YouTube 等"}, {"name": "whiteguo233/OpenBiliClaw", "url": "https://github.com/whiteguo233/OpenBiliClaw", "lang": "Python", "stars": "3.9k", "desc": "本地运行的个人全网内容推荐 Agent，持续学习兴趣并从 B站、小红书、YouTube 等 14 个平台筛选内容"}, {"name": "cloudflare/kitesurf", "url": "https://github.com/cloudflare/kitesurf", "lang": "TypeScript", "stars": "2.9k", "desc": "Cloudflare 推出的运行在 Workers 上的实验性无头浏览器引擎"}, {"name": "Jesseovo/last30days-skill-cn", "url": "https://github.com/Jesseovo/last30days-skill-cn", "lang": "Python", "stars": "2.4k", "desc": "中文互联网研究 Skill，检索 8 大平台近 30 天讨论与每日热榜并生成带出处的调研报告"}]}, {"category": "6. 文档解析、电子书与阅读工具", "intro": "Office/PDF 转 Markdown、扫描版 PDF 转 EPUB、整书 AI 翻译、有声书生成与电子书阅读管理。（共 **14** 个项目，按 Star 数降序排列）", "count": 14, "items": [{"name": "microsoft/markitdown", "url": "https://github.com/microsoft/markitdown", "lang": "Python", "stars": "200.6k", "desc": "微软开源的 Python 工具，将各类文档与 Office 文件一键转换为 Markdown"}, {"name": "hehonghui/awesome-english-ebooks", "url": "https://github.com/hehonghui/awesome-english-ebooks", "lang": "CSS", "stars": "40.4k", "desc": "《经济学人》《纽约客》等英文外刊免费电子书（EPUB/MOBI/PDF）每周更新下载"}, {"name": "virgiliojr94/book-to-skill", "url": "https://github.com/virgiliojr94/book-to-skill", "lang": "Python", "stars": "40.1k", "desc": "将书籍与文档转化为按需加载的结构化 Agent Skills，便于 AI 辅助学习与应用"}, {"name": "jbiaojerry/ebook-treasure-chest", "url": "https://github.com/jbiaojerry/ebook-treasure-chest", "lang": "Python", "stars": "25.3k", "desc": "电子书下载资源宝库，汇聚主流读书 App 书单与经典电子书下载链接"}, {"name": "santinic/audiblez", "url": "https://github.com/santinic/audiblez", "lang": "Python", "stars": "9.0k", "desc": "将 EPUB 电子书一键合成为有声读物（Audiobook）的 Python 工具"}, {"name": "guaguastandup/zotero-pdf2zh", "url": "https://github.com/guaguastandup/zotero-pdf2zh", "lang": "Python", "stars": "8.8k", "desc": "Zotero PDF 中文双语对照翻译插件（基于 PDFMathTranslate）"}, {"name": "bookorbit/bookorbit", "url": "https://github.com/bookorbit/bookorbit", "lang": "TypeScript", "stars": "7.4k", "desc": "自托管个人数字图书馆与有声书/电子书阅读空间（支持 OPDS 与 OIDC）"}, {"name": "oomol-lab/pdf-craft", "url": "https://github.com/oomol-lab/pdf-craft", "lang": "Python", "stars": "6.9k", "desc": "专注于扫描版书籍 PDF 的智能解析与格式转换工具（支持转 EPUB/Markdown 与翻译）"}, {"name": "joeseesun/qiaomu-anything-to-notebooklm", "url": "https://github.com/joeseesun/qiaomu-anything-to-notebooklm", "lang": "Python", "stars": "6.7k", "desc": "支持公众号、网页、YouTube、PDF 等多源内容导入 NotebookLM 并生成播客/PPT/导图的 Skill"}, {"name": "mindee/doctr", "url": "https://github.com/mindee/doctr", "lang": "Python", "stars": "6.5k", "desc": "基于深度学习的高性能开源文档文字识别（OCR）库"}, {"name": "echohive42/AI-reads-books-page-by-page", "url": "https://github.com/echohive42/AI-reads-books-page-by-page", "lang": "Python", "stars": "3.5k", "desc": "逐页解析 PDF 书籍、提取知识点并生成渐进式摘要的 Python 脚本工具"}, {"name": "deusyu/translate-book", "url": "https://github.com/deusyu/translate-book", "lang": "Python", "stars": "2.5k", "desc": "利用并行子智能体实现整本 PDF/DOCX/EPUB 电子书多语言翻译的 Agent Skill"}, {"name": "tajirhas9/pdf2epub-ai", "url": "https://github.com/tajirhas9/pdf2epub-ai", "lang": "Python", "stars": "283", "desc": "LLM 辅助的 PDF 转重排型 EPUB3 电子书转换器（支持 OCR）"}, {"name": "kingstacker/Libzora", "url": "https://github.com/kingstacker/Libzora", "lang": "C#", "stars": "133", "desc": "基于 Avalonia (.NET) 的跨平台电子书管理与 Kindle 伴侣，支持 USB 双向同步标注与格式转换"}]}, {"category": "7. LLM / Agent 原理教程与科研辅助", "intro": "从零构建大模型/RAG/Agent 的实践教程、机器学习系统教材、科研论文写作与实证研究技能库。（共 **23** 个项目，按 Star 数降序排列）", "count": 23, "items": [{"name": "datawhalechina/hello-agents", "url": "https://github.com/datawhalechina/hello-agents", "lang": "Python", "stars": "89.6k", "desc": "Datawhale 开源的《从零开始构建智能体》中文原理与实践教程"}, {"name": "microsoft/ai-agents-for-beginners", "url": "https://github.com/microsoft/ai-agents-for-beginners", "lang": "Jupyter Notebook", "stars": "82.7k", "desc": "微软官方出品的《AI Agents 入门》18 课系列实践课程"}, {"name": "shareAI-lab/learn-claude-code", "url": "https://github.com/shareAI-lab/learn-claude-code", "lang": "Python", "stars": "81.5k", "desc": "从 0 到 1 手把手构建类 Claude Code 的轻量级 Agent Harness 教学项目"}, {"name": "Lordog/dive-into-llms", "url": "https://github.com/Lordog/dive-into-llms", "lang": "Jupyter Notebook", "stars": "62.2k", "desc": "《动手学大模型 Dive into LLMs》系列中文编程实践教程"}, {"name": "Imbad0202/academic-research-skills", "url": "https://github.com/Imbad0202/academic-research-skills", "lang": "Python", "stars": "60.2k", "desc": "面向 Claude Code 的学术研究全流程 Skills（调研 → 写作 → 审稿 → 修改 → 定稿）"}, {"name": "JustVugg/colibri", "url": "https://github.com/JustVugg/colibri", "lang": "C", "stars": "55.7k", "desc": "纯 C 编写的 MoE 大模型分层推理引擎（GPU + 内存 + NVMe 流式加载），可在消费级硬件运行前沿大模型"}, {"name": "Tencent/WeKnora", "url": "https://github.com/Tencent/WeKnora", "lang": "Go", "stars": "39.2k", "desc": "腾讯开源的 LLM 知识库平台，将原始文档转化为可检索 RAG、自主推理 Agent 与自维护 Wiki"}, {"name": "harvard-edge/cs249r_book", "url": "https://github.com/harvard-edge/cs249r_book", "lang": "Python", "stars": "30.4k", "desc": "哈佛 CS249r《机器学习系统》开源教材，涵盖基础、扩展、Agentic AI 与具身智能"}, {"name": "ZJU-LLMs/Foundations-of-LLMs", "url": "https://github.com/ZJU-LLMs/Foundations-of-LLMs", "lang": "-", "stars": "18.8k", "desc": "《Foundations of LLMs》：系统学习大语言模型基础理论的开源书籍"}, {"name": "HKUSTDial/Supervisor-Skills", "url": "https://github.com/HKUSTDial/Supervisor-Skills", "lang": "Python", "stars": "14.6k", "desc": "将博导十年科研经验封装为 AI 科研副导师 Skills，覆盖从选题到论文投稿全流程"}, {"name": "FareedKhan-dev/train-llm-from-scratch", "url": "https://github.com/FareedKhan-dev/train-llm-from-scratch", "lang": "Python", "stars": "13.4k", "desc": "从零训练大语言模型的直白教程，涵盖数据下载、训练到文本生成全流程"}, {"name": "FareedKhan-dev/kimi-k3-in-c", "url": "https://github.com/FareedKhan-dev/kimi-k3-in-c", "lang": "C", "stars": "13.1k", "desc": "纯 C99 手写推理引擎，无 GPU/BLAS 依赖在单 CPU + 8.24GB 内存上运行 2.78T 参数 Kimi K3"}, {"name": "brycewang-stanford/Auto-Empirical-Research-Skills", "url": "https://github.com/brycewang-stanford/Auto-Empirical-Research-Skills", "lang": "Stata", "stars": "5.5k", "desc": "斯坦福团队维护的 23,000+ 社科可复现实证研究 Agent Skills 库"}, {"name": "duoan/TorchCode", "url": "https://github.com/duoan/TorchCode", "lang": "Jupyter Notebook", "stars": "4.8k", "desc": "PyTorch 版 LeetCode：从零手写 Softmax、Attention、GPT-2 等核心算子并自动评测"}, {"name": "Nicolepcx/ai-agents-the-definitive-guide", "url": "https://github.com/Nicolepcx/ai-agents-the-definitive-guide", "lang": "Jupyter Notebook", "stars": "3.1k", "desc": "《AI Agents 权威指南》配套代码库，涵盖 LangGraph、评测框架、安全与生产部署"}, {"name": "langchain-ai/agents-from-scratch", "url": "https://github.com/langchain-ai/agents-from-scratch", "lang": "Jupyter Notebook", "stars": "2.5k", "desc": "LangChain 官方《从零构建智能体》教程，手把手实现带人机协同与记忆的邮件助手"}, {"name": "gavinkhung/machine-learning-visualized", "url": "https://github.com/gavinkhung/machine-learning-visualized", "lang": "TeX", "stars": "2.2k", "desc": "基于 Jupyter Notebook 与 NumPy 从第一性原理推导并可视化经典机器学习算法"}, {"name": "pguso/rag-from-scratch", "url": "https://github.com/pguso/rag-from-scratch", "lang": "JavaScript", "stars": "1.7k", "desc": "从零手写本地 RAG（检索增强生成）教学项目，深入理解向量嵌入、检索与上下文增强原理"}, {"name": "gulucaptain/Best-Paper-Writing-Skill", "url": "https://github.com/gulucaptain/Best-Paper-Writing-Skill", "lang": "TeX", "stars": "1.6k", "desc": "提炼自 60 篇顶会最佳论文的学术写作 Skill（CVPR/ICCV/NeurIPS 风格摘要、引言与实验撰写）"}, {"name": "Ramakm/AI-Engineering", "url": "https://github.com/Ramakm/AI-Engineering", "lang": "Jupyter Notebook", "stars": "1.5k", "desc": "从零学习 AI 工程的 Jupyter Notebook 实践合集，覆盖数学、PyTorch、Transformer 与 RAG"}, {"name": "aporiafox/AI-Xue", "url": "https://github.com/aporiafox/AI-Xue", "lang": "Typst", "stars": "774", "desc": "《AI 学》免费高中 AI 与大模型数学开源教材（Typst 排版 + 交互实验）"}, {"name": "xr843/Master-skill", "url": "https://github.com/xr843/Master-skill", "lang": "Python", "stars": "619", "desc": "基于权威佛典语料库（CBETA/SuttaCentral/BDRC）构建的可溯源佛教 AI Skills 与 MCP 服务"}, {"name": "Moh4696/build-ai-agents-free", "url": "https://github.com/Moh4696/build-ai-agents-free", "lang": "Python", "stars": "397", "desc": "零成本从零构建 AI Agent 的开源教程，基于免费模型额度与 LangChain 实现工具调用与记忆"}]}, {"category": "8. 学科教育、英语学习与开放数据集", "intro": "计算机自学路线、互动课堂、K12 与临床医学刷题、英语单词记忆、古诗词及各类高质量公开数据集。（共 **18** 个项目，按 Star 数降序排列）", "count": 18, "items": [{"name": "ossu/computer-science", "url": "https://github.com/ossu/computer-science", "lang": "HTML", "stars": "212.4k", "desc": "OSSU 计算机科学免费自学完整课程体系（开源大学路线图）"}, {"name": "awesomedata/awesome-public-datasets", "url": "https://github.com/awesomedata/awesome-public-datasets", "lang": "-", "stars": "80.8k", "desc": "按主题分类的高质量公开数据集大全（Awesome Public Datasets）"}, {"name": "THU-MAIC/OpenMAIC", "url": "https://github.com/THU-MAIC/OpenMAIC", "lang": "TypeScript", "stars": "46.5k", "desc": "清华大学推出的开源多智能体互动课堂，一键体验沉浸式多 Agent 学习"}, {"name": "hasaneyldrm/exercises-dataset", "url": "https://github.com/hasaneyldrm/exercises-dataset", "lang": "HTML", "stars": "24.4k", "desc": "含 1,324 个动作 GIF、肌群与器械标注的 6 语言健身动作开源数据集"}, {"name": "rossant/awesome-math", "url": "https://github.com/rossant/awesome-math", "lang": "Python", "stars": "17.2k", "desc": "精选数学学习与研究资源清单（Awesome Math）"}, {"name": "xiaoyang111222/cn-math-taxonomy", "url": "https://github.com/xiaoyang111222/cn-math-taxonomy", "lang": "Python", "stars": "10.6k", "desc": "中国中小学 11 学科知识图谱公开数据集（JSON），含知识点、先修关系与 1.7 万道题"}, {"name": "designfuchen/word-atlas", "url": "https://github.com/designfuchen/word-atlas", "lang": "TypeScript", "stars": "5.8k", "desc": "《词光 Word Atlas》：含 7,298 个雅思插画词汇、英美发音与 FSRS 记忆复习的开源应用与数据集"}, {"name": "tangshimin/MuJing", "url": "https://github.com/tangshimin/MuJing", "lang": "Kotlin", "stars": "4.9k", "desc": "《幕境》：通过电影、美剧或文档真实语境记忆英语单词的桌面应用"}, {"name": "iChochy/NCE", "url": "https://github.com/iChochy/NCE", "lang": "JavaScript", "stars": "4.7k", "desc": "《新概念英语》全四册在线课文朗读、单句点读与中英对照学习网站"}, {"name": "Developer-Y/math-science-video-lectures", "url": "https://github.com/Developer-Y/math-science-video-lectures", "lang": "-", "stars": "4.3k", "desc": "数理科学视频公开课资源汇总清单"}, {"name": "baojie/shiji-kb", "url": "https://github.com/baojie/shiji-kb", "lang": "HTML", "stars": "3.9k", "desc": "《史记知识库》：用 AI 将《史记》57 万字转化为含实体、事件、时间线与地图的交互式知识图谱"}, {"name": "palemoky/chinese-poetry-api", "url": "https://github.com/palemoky/chinese-poetry-api", "lang": "Go", "stars": "3.8k", "desc": "《诗泉》：支持语义搜索与 MCP 协议的高性能中国古诗词 Go API 服务"}, {"name": "lilinji/English", "url": "https://github.com/lilinji/English", "lang": "-", "stars": "2.1k", "desc": "轻量级英语学习在线小站"}, {"name": "siknet/FreePEP", "url": "https://github.com/siknet/FreePEP", "lang": "Python", "stars": "1.9k", "desc": "人教社电子教材开源下载工具"}, {"name": "dmoshehun-prog/learn-from-materials", "url": "https://github.com/dmoshehun-prog/learn-from-materials", "lang": "Python", "stars": "1.6k", "desc": "将 PDF、书籍与论文转化为可追溯、可测验、可做笔记的交互式学习网页"}, {"name": "helixnow/deep-student", "url": "https://github.com/helixnow/deep-student", "lang": "TypeScript", "stars": "496", "desc": "开源、本地优先的 AI 学习工作台，集成思维导图、RAG 与 FSRS 间隔重复闪卡"}, {"name": "xlykqvq/clinical-quiz", "url": "https://github.com/xlykqvq/clinical-quiz", "lang": "HTML", "stars": "4", "desc": "临床医学概论考试复习刷题网站，含选择/简答/论述题与错题本功能"}, {"name": "yuningming/vp-trainer", "url": "https://github.com/yuningming/vp-trainer", "lang": "JavaScript", "stars": "2", "desc": "临床医学概论虚拟病人问诊与诊疗训练系统"}]}, {"category": "9. 量化交易、副业变现与闲鱼自动化", "intro": "AI 全自动交易与回测、一人企业/副业投资指南、闲鱼智能客服自动回复及商品监控系统。（共 **14** 个项目，按 Star 数降序排列）", "count": 14, "items": [{"name": "yikart/AiToEarn", "url": "https://github.com/yikart/AiToEarn", "lang": "TypeScript", "stars": "29.2k", "desc": "AI 驱动的内容变现与自动化赚钱开源项目"}, {"name": "HKUDS/AI-Trader", "url": "https://github.com/HKUDS/AI-Trader", "lang": "Python", "stars": "23.5k", "desc": "香港大学数据智能实验室开源的全自动 Agent 原生金融交易框架"}, {"name": "Open-Dev-Society/OpenStock", "url": "https://github.com/Open-Dev-Society/OpenStock", "lang": "TypeScript", "stars": "22.5k", "desc": "开源免费的美股/金融市场行情监控平台，支持实时价格追踪、个性化预警与公司深度洞察"}, {"name": "Usagi-org/ai-goofish-monitor", "url": "https://github.com/Usagi-org/ai-goofish-monitor", "lang": "Python", "stars": "21.9k", "desc": "基于 Playwright 与 AI 的闲鱼多任务实时/定时监控与智能选品分析系统"}, {"name": "easychen/opc-methodology", "url": "https://github.com/easychen/opc-methodology", "lang": "PHP", "stars": "17.2k", "desc": "《一人企业方法论》第二版，面向独立开发者、自媒体与副业人群的实战指南"}, {"name": "paperswithbacktest/awesome-systematic-trading", "url": "https://github.com/paperswithbacktest/awesome-systematic-trading", "lang": "Python", "stars": "16.3k", "desc": "系统化/量化交易开源库、策略、论文与回测资源大全"}, {"name": "Jakeschincariol/day-trader-skill", "url": "https://github.com/Jakeschincariol/day-trader-skill", "lang": "Python", "stars": "11.6k", "desc": "面向日内交易的 11 个 Claude Skills：图表扫描、突发新闻追踪、买卖点计时与模拟回测"}, {"name": "shaxiu/XianyuAutoAgent", "url": "https://github.com/shaxiu/XianyuAutoAgent", "lang": "Python", "stars": "10.0k", "desc": "7×24 小时闲鱼自动化值守客服机器人，支持多专家协同决策与智能议价"}, {"name": "XiaomingX/ai-money-maker-handbook", "url": "https://github.com/XiaomingX/ai-money-maker-handbook", "lang": "CSS", "stars": "9.7k", "desc": "AI 副业赚钱项目与变现思路大集合"}, {"name": "codeman008/Financial_freedom", "url": "https://github.com/codeman008/Financial_freedom", "lang": "-", "stars": "8.9k", "desc": "技术向赚钱与投资理财指南文档合集"}, {"name": "muxuuu/serenity-skill", "url": "https://github.com/muxuuu/serenity-skill", "lang": "Python", "stars": "4.2k", "desc": "聚焦供应链瓶颈与产业链研究的股票投研 Agent Skill"}, {"name": "GuDong2003/xianyu-auto-reply-fix", "url": "https://github.com/GuDong2003/xianyu-auto-reply-fix", "lang": "Python", "stars": "3.2k", "desc": "闲鱼智能客服系统，支持多账号管理、AI 自动回复、自动发货确认与 Web 后台"}, {"name": "Mxucc/xianyu-super-butler", "url": "https://github.com/Mxucc/xianyu-super-butler", "lang": "Python", "stars": "2.5k", "desc": "《闲鱼超级管家》：在 xianyu-auto-reply 基础上重构现代化前端 UI 的闲鱼自动化管理后台"}, {"name": "chemmhi/FishAgent", "url": "https://github.com/chemmhi/FishAgent", "lang": "TypeScript", "stars": "470", "desc": "面向闲鱼卖家的 AI 运营自动化平台，支持 AI 客服、自动回复、商品订单管理与卡密自动发货"}]}, {"category": "10. 效率工具、下载器、影音与综合导航", "intro": "跨平台下载器、安卓无障碍自动化、TV 直播源、安全情报工具集、人生指南及各类 Awesome 资源导航。（共 **28** 个项目，按 Star 数降序排列）", "count": 28, "items": [{"name": "sindresorhus/awesome", "url": "https://github.com/sindresorhus/awesome", "lang": "-", "stars": "550.2k", "desc": "GitHub 最知名的各类主题精选资源清单总目录（Awesome Lists）"}, {"name": "eternity4719/HowToLiveBetter", "url": "https://github.com/eternity4719/HowToLiveBetter", "lang": "HTML", "stars": "78.9k", "desc": "《高性价比人生指南》：附原始出处与证据等级的生活、理财、法律、社保与健康决策手册"}, {"name": "tw93/Mole", "url": "https://github.com/tw93/Mole", "lang": "Shell", "stars": "77.7k", "desc": "开源轻量化 Mac 与 PC 系统清理优化工具（支持高速 CLI 与原生桌面端）"}, {"name": "byoungd/up", "url": "https://github.com/byoungd/up", "lang": "JavaScript", "stars": "71.3k", "desc": "《人生进阶指南》：面向 AI 时代的中英双语终身学习、创业、财富与个人成长指南"}, {"name": "Raphire/Win11Debloat", "url": "https://github.com/Raphire/Win11Debloat", "lang": "PowerShell", "stars": "65.1k", "desc": "轻量级 Windows 10/11 系统精简 PowerShell 脚本，一键移除预装软件与遥测"}, {"name": "1c7/chinese-independent-developer", "url": "https://github.com/1c7/chinese-independent-developer", "lang": "-", "stars": "62.6k", "desc": "中国独立开发者开源与商业化项目分享汇总列表"}, {"name": "bannedbook/fanqiang", "url": "https://github.com/bannedbook/fanqiang", "lang": "Kotlin", "stars": "58.9k", "desc": "科学上网与网络代理工具原理及资源汇总"}, {"name": "imputnet/cobalt", "url": "https://github.com/imputnet/cobalt", "lang": "Svelte", "stars": "47.8k", "desc": "简洁高效的开源全网音视频与社交媒体内容下载工具"}, {"name": "reactive-resume/reactive-resume", "url": "https://github.com/reactive-resume/reactive-resume", "lang": "TypeScript", "stars": "46.5k", "desc": "开源、免费且注重隐私的在线简历制作与排版工具"}, {"name": "gkd-kit/gkd", "url": "https://github.com/gkd-kit/gkd", "lang": "Kotlin", "stars": "46.1k", "desc": "基于无障碍与高级选择器的安卓屏幕自定义自动点击应用（常用于跳过开屏广告等）"}, {"name": "youhunwl/TVAPP", "url": "https://github.com/youhunwl/TVAPP", "lang": "JavaScript", "stars": "30.7k", "desc": "Android TV 电视盒子应用与 TVBox/影视仓接口配置资源合集"}, {"name": "zhaoolee/ChromeAppHeroes", "url": "https://github.com/zhaoolee/ChromeAppHeroes", "lang": "JavaScript", "stars": "26.0k", "desc": "《Chrome 插件英雄榜》：为优秀 Chrome 扩展编写中文使用说明书"}, {"name": "XiaoYouChR/Ghost-Downloader-3", "url": "https://github.com/XiaoYouChR/Ghost-Downloader-3", "lang": "Python", "stars": "25.3k", "desc": "基于 Python + Qt/Fluent Design 的现代化全能跨平台高速下载器"}, {"name": "AZeC4/TelegramGroup", "url": "https://github.com/AZeC4/TelegramGroup", "lang": "-", "stars": "25.2k", "desc": "2026 年收集的 10,000+ Telegram 群组与实用机器人 Bot 导航合集"}, {"name": "Free-TV/IPTV", "url": "https://github.com/Free-TV/IPTV", "lang": "Python", "stars": "22.6k", "desc": "免费公开电视直播频道 M3U 播放列表合集"}, {"name": "bobeff/open-source-games", "url": "https://github.com/bobeff/open-source-games", "lang": "Python", "stars": "19.0k", "desc": "开源游戏合集列表（Awesome Open Source Games）"}, {"name": "laoma528/awesome-zhuiju-free", "url": "https://github.com/laoma528/awesome-zhuiju-free", "lang": "JavaScript", "stars": "18.0k", "desc": "每日自动检测有效性的免费无广告追剧资源、TVBox 配置与 IPTV 直播源指南"}, {"name": "fmhy/edit", "url": "https://github.com/fmhy/edit", "lang": "JavaScript", "stars": "13.2k", "desc": "FMHY（FreeMediaHeckYeah）免费数字媒体与开源资源百科编辑仓库"}, {"name": "vbskycn/iptv", "url": "https://github.com/vbskycn/iptv", "lang": "HTML", "stars": "11.2k", "desc": "支持 IPv4/IPv6 双栈的 IPTV 最新可用直播源与电视/手机兼容方案"}, {"name": "shengjidaguai-china/goutoujunshi", "url": "https://github.com/shengjidaguai-china/goutoujunshi", "lang": "Python", "stars": "10.7k", "desc": "融合心理学、法律与社会学知识库的 Codex 情感关系分析与策略军师"}, {"name": "hoochanlon/fq-book", "url": "https://github.com/hoochanlon/fq-book", "lang": "Shell", "stars": "9.7k", "desc": "《这本书能让你连接互联网》：深入浅出讲解代理、隧道、VPN 与网络协议原理的开源电子书"}, {"name": "OpenSelena/libreget", "url": "https://github.com/OpenSelena/libreget", "lang": "Rust", "stars": "7.8k", "desc": "基于 Tauri 2.0 + Rust 的开源下载管理器与离线媒体工具箱，支持 1,800+ 站点"}, {"name": "oop7/YTSage", "url": "https://github.com/oop7/YTSage", "lang": "Python", "stars": "4.8k", "desc": "界面简洁的桌面端 YouTube 下载器（基于 yt-dlp），支持格式选择、字幕与 SponsorBlock"}, {"name": "rawfilejson/awesome-osint-arsenal", "url": "https://github.com/rawfilejson/awesome-osint-arsenal", "lang": "Shell", "stars": "4.6k", "desc": "开源情报（OSINT）与网络侦察工具箱，集成 100+ 社工、地理与取证工具"}, {"name": "SylarLong/iztro", "url": "https://github.com/SylarLong/iztro", "lang": "TypeScript", "stars": "4.5k", "desc": "支持多语言的轻量级紫微斗数排盘 TypeScript 开源库"}, {"name": "ZihangDong/toolknit-desktop", "url": "https://github.com/ZihangDong/toolknit-desktop", "lang": "JavaScript", "stars": "2.8k", "desc": "开源多功能桌面端工具箱，支持音视频、图片、PDF 与 AI 一站式本地处理"}, {"name": "Joooook/12306-mcp", "url": "https://github.com/Joooook/12306-mcp", "lang": "TypeScript", "stars": "2.6k", "desc": "基于 MCP 协议的 12306 火车票余票与车次查询服务"}, {"name": "FANzR-arch/Numerologist_skills", "url": "https://github.com/FANzR-arch/Numerologist_skills", "lang": "Python", "stars": "2.3k", "desc": "减少大模型排盘幻觉的中国传统术数（奇门遁甲、紫微斗数）工程化 AI Skills"}]}]</script>
+  <button id="backTop" data-icon="up" aria-label="回到顶部" hidden></button>
+  <script id="stars-data" type="application/json">
+{
+  "date": "2026-12-13",
+  "categories": [
+    {
+      "title": "智能体与工作流",
+      "groups": [
+        {
+          "title": "个人 AI 助手",
+          "items": [
+            {
+              "name": "openclaw/openclaw",
+              "lang": "TypeScript",
+              "stars": 396076,
+              "at": "2026-12-06T10:05:51Z",
+              "desc": "全平台个人 AI 助理基础设施（“龙虾”生态），支持本地化控制与多渠道扩展"
+            },
+            {
+              "name": "NousResearch/hermes-agent",
+              "lang": "Python",
+              "stars": 271153,
+              "at": "2026-12-10T01:46:16Z",
+              "desc": "Nous Research 开源的自进化个人 AI Agent 框架，随交互持续成长并沉淀经验"
+            },
+            {
+              "name": "HKUDS/nanobot",
+              "lang": "Python",
+              "stars": 50727,
+              "at": "2026-12-10T01:52:23Z",
+              "desc": "香港大学数据智能实验室开源的超轻量级个人 AI Agent 助手"
+            },
+            {
+              "name": "sipeed/picoclaw",
+              "lang": "Go",
+              "stars": 30213,
+              "at": "2026-12-10T01:52:28Z",
+              "desc": "矽速科技开源的极简超快轻量级个人 Agent，支持随处部署自动化日常任务"
+            },
+            {
+              "name": "nano-muse/nanoMuse",
+              "lang": "Kotlin",
+              "stars": 4475,
+              "at": "2026-12-11T08:02:30Z",
+              "desc": "跨设备个人智能体，可自定义名字和外观，在不同设备上使用同一个助手。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "框架与任务编排",
+          "items": [
+            {
+              "name": "deepseek-ai/deepseek-harness",
+              "lang": "TypeScript",
+              "stars": 294068,
+              "at": "2026-08-14T14:30:40Z",
+              "desc": "DeepSeek 官方开源的“万物皆插件”智能体底座与扩展框架（DeepSeek Harness）"
+            },
+            {
+              "name": "n8n-io/n8n",
+              "lang": "TypeScript",
+              "stars": 213966,
+              "at": "2026-11-30T03:05:32Z",
+              "desc": "支持自托管与 AI 原生能力的可视化工作流自动化平台，内置 400+ 服务集成"
+            },
+            {
+              "name": "earendil-works/pi",
+              "lang": "TypeScript",
+              "stars": 126912,
+              "at": "2026-12-10T01:52:31Z",
+              "desc": "轻量级 AI Agent 工具包，集成统一 LLM API、Agent 循环、TUI 与编程助手 CLI"
+            },
+            {
+              "name": "ruvnet/ruflo",
+              "lang": "TypeScript",
+              "stars": 84187,
+              "at": "2026-11-25T01:38:19Z",
+              "desc": "支持多智能体群体（Swarm）编排、自适应记忆与向量 RAG 的开源 Agent Harness 平台"
+            },
+            {
+              "name": "Tiger3807861189/J-Space-Cognition-Suite",
+              "lang": "Python",
+              "stars": 2967,
+              "at": "2026-08-18T14:22:49Z",
+              "desc": "模型无关的推理时认知控制套件，增强 AI Agent 在长程任务中的深度推理、校验与恢复能力"
+            }
+          ]
+        },
+        {
+          "title": "记忆与上下文",
+          "items": [
+            {
+              "name": "thedotmack/claude-mem",
+              "lang": "TypeScript",
+              "stars": 122721,
+              "at": "2026-12-10T01:51:48Z",
+              "desc": "跨会话 AI Agent 持久化记忆层，自动捕获、压缩并在后续会话注入上下文（适配多款编码工具）"
+            },
+            {
+              "name": "hindsightai/hindsight",
+              "lang": "Python",
+              "stars": 72021,
+              "at": "2026-12-11T07:55:22Z",
+              "desc": "可从交互经历中学习的 Agent 记忆系统，用于跨会话积累和检索经验。",
+              "added": true
+            },
+            {
+              "name": "volcengine/OpenViking",
+              "lang": "Python",
+              "stars": 43590,
+              "at": "2026-12-10T01:57:43Z",
+              "desc": "字节火山引擎开源的 AI Agent 自进化上下文数据库，统一管理记忆、知识 RAG 与 Skills"
+            },
+            {
+              "name": "rohitg00/agentmemory",
+              "lang": "TypeScript",
+              "stars": 30897,
+              "at": "2026-12-10T01:58:36Z",
+              "desc": "基于真实基准测试的 AI 编程智能体持久化记忆层"
+            },
+            {
+              "name": "EverMind-AI/EverOS",
+              "lang": "Python",
+              "stars": 14090,
+              "at": "2026-12-10T01:59:05Z",
+              "desc": "本地优先、原生 Markdown 的跨应用 AI Agent 便携式自进化记忆层"
+            },
+            {
+              "name": "MemTensor/MemOS",
+              "lang": "TypeScript",
+              "stars": 12625,
+              "at": "2026-12-10T01:59:08Z",
+              "desc": "面向 LLM 与 AI Agent 的自进化记忆操作系统，支持混合检索、跨任务技能复用与 DSH 集成"
+            },
+            {
+              "name": "memorax-ai/memorax-code",
+              "lang": "JavaScript",
+              "stars": 2308,
+              "at": "2026-11-26T10:02:02Z",
+              "desc": "AI 编程记忆插件，将工程经验、仓库知识与个人工作习惯沉淀为跨任务长期记忆"
+            }
+          ]
+        },
+        {
+          "title": "桌面控制与命令行",
+          "items": [
+            {
+              "name": "HKUDS/CLI-Anything",
+              "lang": "Python",
+              "stars": 72987,
+              "at": "2026-11-29T01:39:21Z",
+              "desc": "将任意传统软件转化为 AI Agent 原生命令行工具（CLI）的开源项目"
+            },
+            {
+              "name": "milind-soni/OpenMausBot",
+              "lang": "TypeScript",
+              "stars": 32092,
+              "at": "2026-12-10T04:25:41Z",
+              "desc": "为智能体提供可操作的虚拟机环境，用于自动执行计算机任务。",
+              "added": true
+            },
+            {
+              "name": "vercel-labs/agent-desktop",
+              "lang": "Rust",
+              "stars": 28878,
+              "at": "2026-12-08T01:05:01Z",
+              "desc": "Vercel Labs 推出的 AI Agent 桌面操控（Computer Use）CLI 工具"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AI 工作台与插件",
+      "groups": [
+        {
+          "title": "多模型对话与协作",
+          "items": [
+            {
+              "name": "LibreChat-AI/LibreChat",
+              "lang": "TypeScript",
+              "stars": 48140,
+              "at": "2026-12-09T00:43:55Z",
+              "desc": "开源自托管多模型 AI 统一聊天与 Agent 平台，支持 MCP、Skills、代码解释器与多用户权限"
+            },
+            {
+              "name": "andrewyng/openworker",
+              "lang": "Python",
+              "stars": 23344,
+              "at": "2026-12-09T00:49:37Z",
+              "desc": "吴恩达团队开源的 AI 办公协同桌面端与 Harness SDK，支持本地/云端模型与沙盒审批"
+            },
+            {
+              "name": "Devin-AXIS/iPolloWork",
+              "lang": "TypeScript",
+              "stars": 7614,
+              "at": "2026-08-14T14:50:53Z",
+              "desc": "基于 DeepSeek Harness 构建的人机与多智能体企业级协同工作平台"
+            },
+            {
+              "name": "OpenBMB/StaffDeck",
+              "lang": "TypeScript",
+              "stars": 2472,
+              "at": "2026-11-28T07:31:31Z",
+              "desc": "面壁智能开源的企业级数字员工管理与协作平台"
+            },
+            {
+              "name": "weiwenhao/dudu",
+              "lang": "HTML",
+              "stars": 207,
+              "at": "2026-11-26T10:14:01Z",
+              "desc": "基于 DeepSeek Harness (DSH) 的多智能体高效协作助手"
+            }
+          ]
+        },
+        {
+          "title": "编程客户端",
+          "items": [
+            {
+              "name": "NanmiCoder/cc-haha",
+              "lang": "TypeScript",
+              "stars": 15818,
+              "at": "2026-11-29T08:39:41Z",
+              "desc": "本地优先的 Claude Code / AI Agent 桌面工作台，支持多 Agent 协作、Git Worktree 与微信/飞书远程控制"
+            },
+            {
+              "name": "zhukunpenglinyutong/desktop-cc-gui",
+              "lang": "TypeScript",
+              "stars": 4661,
+              "at": "2026-11-29T07:27:12Z",
+              "desc": "基于 Tauri 的多引擎 AI 编程桌面客户端，统一管理 Claude Code、Codex、Gemini 等"
+            },
+            {
+              "name": "qqxpee/antigravity2-cn",
+              "lang": "JavaScript",
+              "stars": 3793,
+              "at": "2026-12-09T00:48:10Z",
+              "desc": "Antigravity 2.x 零依赖纯 Node.js 三语汉化套件，支持面板汉化与启动保护"
+            }
+          ]
+        },
+        {
+          "title": "DeepSeek Harness 扩展",
+          "items": [
+            {
+              "name": "Ebony-Vinyl/dsh-our-free-model",
+              "lang": "JavaScript",
+              "stars": 97676,
+              "at": "2026-12-10T01:57:29Z",
+              "desc": "DeepSeek Harness (DSH) 免费模型插件，无需登录或 API Key 即可调用 DeepSeek/Kimi 等前沿模型"
+            },
+            {
+              "name": "ccch1mneyyy/dsh-Go",
+              "lang": "Dart",
+              "stars": 49593,
+              "at": "2026-12-10T01:57:49Z",
+              "desc": "移动端 DeepSeek Harness 客户端，支持在手机本机运行并远程遥控电脑端任务"
+            },
+            {
+              "name": "anywhere-labs/dsh-desktop",
+              "lang": "TypeScript",
+              "stars": 37617,
+              "at": "2026-12-10T01:58:03Z",
+              "desc": "面向 DeepSeek Harness (DSH) 插件生态的现代化桌面端工作台"
+            },
+            {
+              "name": "awesome-dsh-plugin/awesome-dsh-plugin",
+              "lang": "JavaScript",
+              "stars": 26577,
+              "at": "2026-12-10T01:56:54Z",
+              "desc": "DeepSeek Harness (dsh) 精选插件与扩展资源导航列表"
+            },
+            {
+              "name": "zhu1090093659/dsh-web",
+              "lang": "TypeScript",
+              "stars": 10793,
+              "at": "2026-08-14T14:53:51Z",
+              "desc": "DeepSeek Harness (DSH) Web 插件聚合生态与创意工坊分发平台"
+            },
+            {
+              "name": "liustack/modlens",
+              "lang": "TypeScript",
+              "stars": 5166,
+              "at": "2026-08-14T14:52:47Z",
+              "desc": "DeepSeek Harness 外挂视觉插件，为纯文本大模型提供图片 OCR、版面与语义结构化 JSON 解析"
+            }
+          ]
+        },
+        {
+          "title": "OpenClaw 应用案例",
+          "items": [
+            {
+              "name": "AlexAnys/awesome-openclaw-usecases-zh",
+              "lang": "其他",
+              "stars": 4461,
+              "at": "2026-12-06T09:54:18Z",
+              "desc": "OpenClaw 中文真实用例大全，收录 50 个覆盖办公、创作、运维与知识管理的本土化场景"
+            },
+            {
+              "name": "mergisi/awesome-openclaw-agents",
+              "lang": "HTML",
+              "stars": 4106,
+              "at": "2026-12-10T01:51:12Z",
+              "desc": "收录 197 个生产级 OpenClaw 智能体配置模板（SOUL.md），涵盖 24 个分类"
+            }
+          ]
+        },
+        {
+          "title": "模型服务与额度",
+          "items": [
+            {
+              "name": "yetone/magpie",
+              "lang": "Go",
+              "stars": 48159,
+              "at": "2026-12-07T02:36:35Z",
+              "desc": "聚合多款付费 AI 编程订阅额度（Claude/Codex/GLM/Kimi 等），在额度耗尽时自动无缝切换"
+            },
+            {
+              "name": "panxunying/ai-coding-welfare",
+              "lang": "JavaScript",
+              "stars": 1527,
+              "at": "2026-12-10T01:42:49Z",
+              "desc": "AI Coding 福利站导航：Claude Code / Codex 免费 API 中转站与公益站合集及一键配置脚本"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skills 与开发实践",
+      "groups": [
+        {
+          "title": "技能库与管理",
+          "items": [
+            {
+              "name": "anbeime/skill",
+              "lang": "Python",
+              "stars": 10399,
+              "at": "2026-11-26T02:05:03Z",
+              "desc": "全网高频更新的 AI Agent Skills 商店与导航，自动聚合 GitHub 上万个技能包"
+            },
+            {
+              "name": "google-gemini/demolab",
+              "lang": "JavaScript",
+              "stars": 7476,
+              "at": "2026-12-06T09:24:10Z",
+              "desc": "Google Gemini 官方演示项目的 Skills、提示词与复现脚本库"
+            },
+            {
+              "name": "foryourhealth111-pixel/Vibe-Skills",
+              "lang": "Python",
+              "stars": 3871,
+              "at": "2026-08-14T14:50:58Z",
+              "desc": "AI Agent 智能技能路由与工作流编排框架，显著提升多技能任务准确率并降低 Token 消耗"
+            },
+            {
+              "name": "qufei1993/skills-hub",
+              "lang": "Rust",
+              "stars": 1921,
+              "at": "2026-12-02T08:02:49Z",
+              "desc": "基于 Tauri + Rust 的跨平台 Agent Skills 桌面管理中心，一键同步到多个 AI 编程工具"
+            },
+            {
+              "name": "jasonbitsmith/muse-skills",
+              "lang": "其他",
+              "stars": 1374,
+              "at": "2026-12-11T12:03:10Z",
+              "desc": "收录 300 个 Muse 技能，每项用一句话说明适用场景，并给出三步操作方法。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "知识与技能蒸馏",
+          "items": [
+            {
+              "name": "alchaincyf/nuwa-skill",
+              "lang": "Python",
+              "stars": 40320,
+              "at": "2026-12-10T01:57:52Z",
+              "desc": "《女娲 Skill》：蒸馏任意专家或历史人物的心智模型、决策启发式与表达风格"
+            },
+            {
+              "name": "virgiliojr94/book-to-skill",
+              "lang": "Python",
+              "stars": 40267,
+              "at": "2026-11-30T11:52:19Z",
+              "desc": "将书籍与文档转化为按需加载的结构化 Agent Skills，便于 AI 辅助学习与应用"
+            },
+            {
+              "name": "titanwings/distilly",
+              "lang": "Python",
+              "stars": 27132,
+              "at": "2026-08-14T14:50:38Z",
+              "desc": "将人类专家的思维方式与工作流蒸馏为可复用 AI Agent Skills 的元技能工具"
+            },
+            {
+              "name": "HughYau/qiushi-skill",
+              "lang": "JavaScript",
+              "stars": 3994,
+              "at": "2026-12-05T08:08:06Z",
+              "desc": "《求是 Skill》：将调查研究与实践验证方法论融入 AI Agent 工作流"
+            }
+          ]
+        },
+        {
+          "title": "AI 编程指南",
+          "items": [
+            {
+              "name": "mattpocock/skills",
+              "lang": "Shell",
+              "stars": 345678,
+              "at": "2026-12-10T01:51:33Z",
+              "desc": "Matt Pocock 开源的实战型 AI 编程工程 Skills 精选集"
+            },
+            {
+              "name": "2025Emma/vibe-coding-cn",
+              "lang": "Python",
+              "stars": 23268,
+              "at": "2026-12-10T01:54:07Z",
+              "desc": "中文 Vibe Coding（AI 编程）实战指南、提示词规范与最佳实践集合"
+            },
+            {
+              "name": "DeadInternetStudios/100x-engineer-skill",
+              "lang": "JavaScript",
+              "stars": 6567,
+              "at": "2026-12-06T11:21:20Z",
+              "desc": "前 Cursor 工程师编写的 Agent Skill，将提示词转化为经过形式化验证的生产级代码"
+            },
+            {
+              "name": "ai-boost/awesome-harness-engineering",
+              "lang": "Python",
+              "stars": 5360,
+              "at": "2026-12-10T01:53:27Z",
+              "desc": "AI Agent Harness 工程精选资源列表，涵盖工具、模式、评测、记忆、MCP 与编排"
+            },
+            {
+              "name": "wesammustafa/Claude-Code-Quest",
+              "lang": "JavaScript",
+              "stars": 3774,
+              "at": "2026-12-09T00:49:20Z",
+              "desc": "分级式 Claude Code 实战指南（入门到进阶），含可验证练习与权威引用"
+            },
+            {
+              "name": "wquguru/harness-books",
+              "lang": "Python",
+              "stars": 3291,
+              "at": "2026-12-10T02:02:04Z",
+              "desc": "两册《Harness 工程》开源电子书，系统讲解 Claude Code 与 Codex 的上下文治理与多智能体校验"
+            }
+          ]
+        },
+        {
+          "title": "代码分析与测试",
+          "items": [
+            {
+              "name": "morluto/rea",
+              "lang": "TypeScript",
+              "stars": 497521,
+              "at": "2026-12-10T01:57:19Z",
+              "desc": "全能逆向工程与代码重构工具，支持从应用行为到底层原生二进制程序的逆向分析"
+            },
+            {
+              "name": "EL4CTEO/fast-anything",
+              "lang": "Rust",
+              "stars": 7359,
+              "at": "2026-12-10T02:01:05Z",
+              "desc": "精准性能优化工具流：定位程序最慢的 5% 热点函数并用 AI 迁移至 Rust 重写验证"
+            },
+            {
+              "name": "microsoft/AI-Engineering-Coach",
+              "lang": "TypeScript",
+              "stars": 4469,
+              "at": "2026-12-11T04:18:00Z",
+              "desc": "在本地分析 AI 编程助手的会话记录，用仪表盘呈现使用习惯和改进建议。",
+              "added": true
+            },
+            {
+              "name": "pierridotite/mobile-agent-testers",
+              "lang": "Python",
+              "stars": 4416,
+              "at": "2026-11-25T01:54:55Z",
+              "desc": "利用 20 个并行 Claude Code 智能体在 iOS/Android 模拟器上执行自动化 UI/功能测试"
+            },
+            {
+              "name": "software-mansion/argent",
+              "lang": "TypeScript",
+              "stars": 3365,
+              "at": "2026-12-10T01:43:06Z",
+              "desc": "面向 iOS/Android/Web/macOS/TV 应用的 AI Agent 开发、UI 驱动、E2E 测试与性能分析工具"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "界面与视觉设计",
+      "groups": [
+        {
+          "title": "前端组件与模板",
+          "items": [
+            {
+              "name": "JCodesMore/ai-website-cloner-template",
+              "lang": "TypeScript",
+              "stars": 41066,
+              "at": "2026-12-07T02:30:14Z",
+              "desc": "使用 AI 编码智能体一键复刻任意网站的 Next.js + Tailwind 模板项目"
+            },
+            {
+              "name": "satnaing/shadcn-admin",
+              "lang": "TypeScript",
+              "stars": 17315,
+              "at": "2026-12-11T04:22:54Z",
+              "desc": "使用 shadcn/ui 与 Vite 构建的后台管理界面模板。",
+              "added": true
+            },
+            {
+              "name": "MengTo/threeui",
+              "lang": "HTML",
+              "stars": 7730,
+              "at": "2026-12-11T04:18:13Z",
+              "desc": "ThreeUI 社区组件库，可在线体验交互效果并查看配套源码。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "设计规范与动效",
+          "items": [
+            {
+              "name": "VoltAgent/awesome-design-md",
+              "lang": "其他",
+              "stars": 139708,
+              "at": "2026-12-10T01:42:39Z",
+              "desc": "主流品牌设计系统的 DESIGN.md 规范合集，放入项目即可让编程智能体生成一致风格的 UI"
+            },
+            {
+              "name": "Nutlope/hallmark",
+              "lang": "CSS",
+              "stars": 69791,
+              "at": "2026-12-06T10:01:06Z",
+              "desc": "面向 Claude Code / Cursor / Codex 的反 AI 庸俗设计（Anti-AI-slop）前端美学技能"
+            },
+            {
+              "name": "emilkowalski/skills",
+              "lang": "Markdown",
+              "stars": 64991,
+              "at": "2026-12-10T02:05:43Z",
+              "desc": "著名交互设计师 Emil Kowalski 面向设计师与前端工程师的 Agent Skills"
+            },
+            {
+              "name": "Manavarya09/design-extract",
+              "lang": "JavaScript",
+              "stars": 5318,
+              "at": "2026-12-11T04:22:37Z",
+              "desc": "从网页提取设计系统，导出 DTCG 设计令牌并提供 MCP 接口。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "协作与原型设计",
+          "items": [
+            {
+              "name": "nexu-io/open-design",
+              "lang": "TypeScript",
+              "stars": 112072,
+              "at": "2026-08-14T14:50:34Z",
+              "desc": "开源本地优先的协同 AI 设计工作空间，一站式生成动效、原型、网页、PPT 与视频"
+            },
+            {
+              "name": "alchaincyf/huashu-design",
+              "lang": "HTML",
+              "stars": 32168,
+              "at": "2026-12-10T01:58:32Z",
+              "desc": "《画枢设计》HTML 原生设计 Skill，一句话生成网页、App 原型、小红书图文、PPTX 与信息图（92 种风格）"
+            }
+          ]
+        },
+        {
+          "title": "架构图与信息图",
+          "items": [
+            {
+              "name": "tt-a1i/archify",
+              "lang": "JavaScript",
+              "stars": 109023,
+              "at": "2026-08-14T14:50:49Z",
+              "desc": "将任意想法、方案或代码库转化为 10 类交互式架构图、演示视频或单页解读的 Agent Skill"
+            },
+            {
+              "name": "cathrynlavery/diagram-design",
+              "lang": "HTML",
+              "stars": 81738,
+              "at": "2026-12-05T08:26:12Z",
+              "desc": "面向主流 AI 编码工具的编辑级图表设计 Skill，内置 54 种 HTML+SVG 图表模板"
+            }
+          ]
+        },
+        {
+          "title": "图像生成与造型",
+          "items": [
+            {
+              "name": "freestylefly/awesome-gpt-image-2",
+              "lang": "JavaScript",
+              "stars": 36627,
+              "at": "2026-11-26T01:57:23Z",
+              "desc": "GPT Image 2 / 2.5 提示词与 530+ 实战案例库，含可复用 Skills 与工业级模板"
+            },
+            {
+              "name": "wrong-nebula/sculta",
+              "lang": "Rust",
+              "stars": 19844,
+              "at": "2026-12-10T01:59:51Z",
+              "desc": "1.2MB 纯 Rust 轻量级 3D B-rep 建模引擎与 MCP 服务，专为 AI Agent 打造的无头 Blender 替代品"
+            },
+            {
+              "name": "yang0/handraw-style",
+              "lang": "HTML",
+              "stars": 8757,
+              "at": "2026-12-03T10:13:11Z",
+              "desc": "手绘风格编号画廊与中英双语生图提示词 Skill"
+            },
+            {
+              "name": "xikhar/papercraft",
+              "lang": "JavaScript",
+              "stars": 4502,
+              "at": "2026-12-06T10:06:34Z",
+              "desc": "用于构建立体纸雕（Pop-up Papercraft）风格网页、游戏与动画的 Agent Skill"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "视频制作",
+      "groups": [
+        {
+          "title": "影视工作台",
+          "items": [
+            {
+              "name": "OpenMontageInc/OpenMontage",
+              "lang": "Python",
+              "stars": 87221,
+              "at": "2026-11-29T07:50:17Z",
+              "desc": "开源智能体视频制作系统，集成 12 条生产流水线、100+ 工具与 700+ 制作技能文件"
+            },
+            {
+              "name": "waooAI/waoowaoo",
+              "lang": "TypeScript",
+              "stars": 15090,
+              "at": "2026-11-25T02:01:04Z",
+              "desc": "工业级可控 AI 影视生产平台，支持从短视频到实拍风格的好莱坞标准工作流"
+            },
+            {
+              "name": "ArcReel/ArcReel",
+              "lang": "Python",
+              "stars": 7576,
+              "at": "2026-12-10T00:31:23Z",
+              "desc": "AI Agent 驱动的可自部署视频工作台，将小说剧本转为分镜、视频与剪映草稿"
+            },
+            {
+              "name": "MemeCalculate/moyin-creator",
+              "lang": "TypeScript",
+              "stars": 4917,
+              "at": "2026-11-25T02:00:36Z",
+              "desc": "支持 Seedance 2.5 的 AI 影视生产级工具，实现剧本到成片全流程批量化"
+            }
+          ]
+        },
+        {
+          "title": "短剧与分镜",
+          "items": [
+            {
+              "name": "HBAI-Ltd/Toonflow-app",
+              "lang": "TypeScript",
+              "stars": 24304,
+              "at": "2026-11-29T02:09:34Z",
+              "desc": "Toonflow 开源 AI 短剧/漫剧创作平台，融合无限画布、智能分镜与多模型图像/视频生成"
+            },
+            {
+              "name": "chatfire-AI/huobao-drama",
+              "lang": "TypeScript",
+              "stars": 18393,
+              "at": "2026-11-25T02:01:25Z",
+              "desc": "《火宝短剧》：一句话从剧本到成片全自动化的开源 AI 一站式短剧生成平台"
+            },
+            {
+              "name": "Emily2040/seedance-2.0",
+              "lang": "Python",
+              "stars": 8613,
+              "at": "2026-11-25T02:02:48Z",
+              "desc": "基于 Seedance 2.0 的四模态 AI 影视制作全流程管线"
+            },
+            {
+              "name": "Forget-C/Jellyfish",
+              "lang": "Python",
+              "stars": 7654,
+              "at": "2026-12-02T08:03:35Z",
+              "desc": "开源 AI 短剧制作工作台，支持剧本拆解、分镜与角色一致性管理"
+            },
+            {
+              "name": "lixiaoxiao9888-create/manju-laoli-skill",
+              "lang": "Python",
+              "stars": 3834,
+              "at": "2026-11-30T03:50:58Z",
+              "desc": "《漫剧老李》AIGC 短剧/漫剧全流程制作 Skill，含剧本、资产、三轨分镜与质检规则库"
+            }
+          ]
+        },
+        {
+          "title": "剪辑与切片",
+          "items": [
+            {
+              "name": "hypit-ai/hypit",
+              "lang": "TypeScript",
+              "stars": 33153,
+              "at": "2026-12-10T00:35:19Z",
+              "desc": "AI Agent 驱动的爆款视频复刻工作流，一条命令完成换脸、改台词、换 B-roll 并批量生成变体"
+            },
+            {
+              "name": "browser-use/video-use",
+              "lang": "Python",
+              "stars": 32281,
+              "at": "2026-12-03T00:57:25Z",
+              "desc": "由 browser-use 出品的通过编程智能体进行视频剪辑的工具"
+            },
+            {
+              "name": "zhouxiaoka/autoclip",
+              "lang": "Python",
+              "stars": 23964,
+              "at": "2026-11-25T01:44:04Z",
+              "desc": "开源本地优先 AI 长视频切片工具（OpusClip 替代品），自动剪辑播客/访谈并生成字幕与封面"
+            },
+            {
+              "name": "kajisho5/ffmpeg-skill",
+              "lang": "Python",
+              "stars": 16240,
+              "at": "2026-12-10T02:21:59Z",
+              "desc": "面向编程智能体的本地 FFmpeg 视频剪辑 MCP 与 Skill，集成 41 个剪辑、字幕与混音工具"
+            }
+          ]
+        },
+        {
+          "title": "代码动画与渲染",
+          "items": [
+            {
+              "name": "lemomo-ai/lemo-opuscar",
+              "lang": "JavaScript",
+              "stars": 28989,
+              "at": "2026-11-25T01:44:32Z",
+              "desc": "用纯代码渲染电影级短片的 Claude Code 风格工具箱，内置 99 种现成影视视觉风格"
+            },
+            {
+              "name": "Vincentwei1021/video-shotcraft",
+              "lang": "TypeScript",
+              "stars": 26713,
+              "at": "2026-12-03T09:15:37Z",
+              "desc": "基于 Remotion 的 AI 视频制作 Skill，内置 124 个镜头配方与 150 种动效预览，支持导出剪映"
+            },
+            {
+              "name": "nexu-io/openmotion",
+              "lang": "TypeScript",
+              "stars": 19737,
+              "at": "2026-11-30T05:27:54Z",
+              "desc": "开源动态图形（Motion Graphics）智能体视频工作室，支持参考视频转可编辑动画与品牌套件"
+            },
+            {
+              "name": "shinyobjectz/raea",
+              "lang": "Rust",
+              "stars": 6300,
+              "at": "2026-11-25T01:44:10Z",
+              "desc": "基于 Rust + Bevy 的“万物皆可渲染”引擎，让 AI 用 React/TS 生成视频、3D 与游戏并在本地 GPU 渲染"
+            },
+            {
+              "name": "andyhuo520/vibe-knowledge",
+              "lang": "JavaScript",
+              "stars": 1163,
+              "at": "2026-12-10T02:18:40Z",
+              "desc": "《Vibe 知识大赏》：将知识点转为带旁白与出处的精品知识短片的 Claude Code Skill（44 套风格）"
+            }
+          ]
+        },
+        {
+          "title": "字幕与转录",
+          "items": [
+            {
+              "name": "WEIFENG2333/VideoCaptioner",
+              "lang": "Python",
+              "stars": 16776,
+              "at": "2026-12-12T04:29:14Z",
+              "desc": "智能字幕助手，支持视频转字幕、断句、校对和多语言翻译。",
+              "added": true
+            },
+            {
+              "name": "wendy7756/AI-Video-Transcriber",
+              "lang": "Python",
+              "stars": 3472,
+              "at": "2026-12-09T09:17:24Z",
+              "desc": "开源跨平台 AI 视频/播客转录与摘要工具，支持多语言"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "语音与数字人",
+      "groups": [
+        {
+          "title": "语音合成与配音",
+          "items": [
+            {
+              "name": "OpenBMB/VoxCPM",
+              "lang": "Python",
+              "stars": 44032,
+              "at": "2026-12-07T02:25:03Z",
+              "desc": "面壁智能开源无 Tokenizer 多语言语音合成大模型，支持创意音色设计与高保真声音克隆"
+            },
+            {
+              "name": "ysharma3501/LuxTTS",
+              "lang": "Python",
+              "stars": 5593,
+              "at": "2026-11-28T00:40:09Z",
+              "desc": "推理速度达 150 倍实时的轻量级高音质 TTS 语音克隆模型"
+            },
+            {
+              "name": "tarpetos/mimvox",
+              "lang": "Python",
+              "stars": 2142,
+              "at": "2026-12-10T02:06:03Z",
+              "desc": "完全本地运行的语音克隆与多语言视频配音工具（支持 60+ 语言）"
+            }
+          ]
+        },
+        {
+          "title": "虚拟形象与对话",
+          "items": [
+            {
+              "name": "duixcom/Duix-Avatar",
+              "lang": "C",
+              "stars": 16782,
+              "at": "2026-12-07T02:32:51Z",
+              "desc": "开源 AI 数字人工具包，支持离线数字人克隆与视频生成"
+            },
+            {
+              "name": "Open-LLM-VTuber/Open-LLM-VTuber",
+              "lang": "Python",
+              "stars": 15265,
+              "at": "2026-12-10T04:30:23Z",
+              "desc": "可在本地运行的 Live2D 虚拟助手，支持语音对话、打断和接入不同大模型。",
+              "added": true
+            },
+            {
+              "name": "lipku/LiveTalking",
+              "lang": "Python",
+              "stars": 11907,
+              "at": "2026-11-25T01:57:47Z",
+              "desc": "实时交互式流媒体数字人开源项目，支持多种口型同步与低延迟推流"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "写作与内容运营",
+      "groups": [
+        {
+          "title": "小说与剧本",
+          "items": [
+            {
+              "name": "Narcooo/inkos",
+              "lang": "TypeScript",
+              "stars": 11725,
+              "at": "2026-12-10T00:32:21Z",
+              "desc": "面向小说、剧本、翻译与互动游戏的 AI 故事创作智能体"
+            },
+            {
+              "name": "PenglongHuang/chinese-novelist-skill",
+              "lang": "JavaScript",
+              "stars": 6285,
+              "at": "2026-11-25T00:38:22Z",
+              "desc": "开源长篇中文小说写作 Skill，支持三层问答、创作记忆、悬念钩子与 10-50 章连载生成"
+            },
+            {
+              "name": "EthanYoQ/Pagekin",
+              "lang": "TypeScript",
+              "stars": 3268,
+              "at": "2026-12-11T04:17:49Z",
+              "desc": "面向长篇小说和网文的桌面写作软件，支持章节规划、人物时间线与伏笔追踪。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "文稿润色",
+          "items": [
+            {
+              "name": "op7418/Humanizer-zh",
+              "lang": "Python",
+              "stars": 24860,
+              "at": "2026-12-10T00:34:40Z",
+              "desc": "Humanizer 汉化版 Claude Code Skill，用于检测并消除中文文本中的 AI 生成痕迹"
+            },
+            {
+              "name": "conorbronsdon/avoid-ai-writing",
+              "lang": "JavaScript",
+              "stars": 6693,
+              "at": "2026-12-11T04:20:58Z",
+              "desc": "识别并改写文章中常见的 AI 套话和句式，可配合多种写作助手使用。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "社媒图文与发布",
+          "items": [
+            {
+              "name": "op7418/guizang-social-card-skill",
+              "lang": "HTML",
+              "stars": 8500,
+              "at": "2026-12-10T00:34:45Z",
+              "desc": "Claude Code / Codex 技能：一键生成小红书多图轮播与公众号 21:9+1:1 封面对（HTML 转 PNG）"
+            },
+            {
+              "name": "Zeejay0/gathered-scenes-zine-skill",
+              "lang": "Python",
+              "stars": 5743,
+              "at": "2026-11-25T00:31:29Z",
+              "desc": "《拾景纸刊》Codex 生图 Skill，通过“实景拼贴”与“影像蒸馏”两种路径将照片转为纸刊风格作品"
+            },
+            {
+              "name": "fqscfqj/Y2A-Auto",
+              "lang": "Python",
+              "stars": 5520,
+              "at": "2026-12-09T09:18:14Z",
+              "desc": "YouTube 到 AcFun / B站自动化搬运工具，支持 AI 翻译、字幕生成与内容审核"
+            },
+            {
+              "name": "ZJU-REAL/Easel",
+              "lang": "Python",
+              "stars": 5372,
+              "at": "2026-11-28T00:44:39Z",
+              "desc": "浙大 REAL 实验室开源的社交媒体 AI Agent，覆盖热点发现、创作与跨平台发布分析"
+            },
+            {
+              "name": "3441293738/creatorhub",
+              "lang": "Python",
+              "stars": 4998,
+              "at": "2026-12-10T00:32:37Z",
+              "desc": "多平台内容监控、采集与搬运 Web 面板，统一管理抖音、小红书、B站、TikTok、YouTube 等"
+            }
+          ]
+        },
+        {
+          "title": "增长与营销",
+          "items": [
+            {
+              "name": "coreyhaines31/marketingskills",
+              "lang": "JavaScript",
+              "stars": 65983,
+              "at": "2026-11-26T01:55:32Z",
+              "desc": "面向 AI 编程助手的增长营销 Skills，涵盖转化率优化、文案、SEO 与数据分析"
+            },
+            {
+              "name": "zubair-trabzada/ai-marketing-claude",
+              "lang": "Python",
+              "stars": 3020,
+              "at": "2026-12-08T01:04:39Z",
+              "desc": "面向 Claude Code 的 AI 营销套件，含 15 个并行子智能体技能覆盖 SEO、文案、广告与竞品分析"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "办公与阅读",
+      "groups": [
+        {
+          "title": "演示文稿与办公",
+          "items": [
+            {
+              "name": "hugohe3/ppt-master",
+              "lang": "Python",
+              "stars": 84158,
+              "at": "2026-11-26T11:43:14Z",
+              "desc": "由 AI 将文档或主题直接生成原生可编辑 PowerPoint (.pptx) 演示文稿，支持图表与配音"
+            },
+            {
+              "name": "iOfficeAI/OfficeCLI",
+              "lang": "C#",
+              "stars": 33994,
+              "at": "2026-12-10T00:35:35Z",
+              "desc": "专为 AI Agent 打造的开源单文件 CLI 办公套件，无需安装 Office 即可读写和自动化处理 Word/Excel/PPT"
+            },
+            {
+              "name": "op7418/guizang-ppt-skill",
+              "lang": "HTML",
+              "stars": 31249,
+              "at": "2026-11-26T11:43:19Z",
+              "desc": "《归藏 PPT Skill》：生成杂志风与瑞士国际主义风格 HTML 网页 PPT 的 AI 技能"
+            },
+            {
+              "name": "chuspeeism/dashi-ppt-skill",
+              "lang": "JavaScript",
+              "stars": 11798,
+              "at": "2026-11-30T05:23:29Z",
+              "desc": "生成浏览器可编辑演示文稿的 AI Skill，支持多主题并导出 HTML/PDF/PPTX"
+            }
+          ]
+        },
+        {
+          "title": "PDF 与文字识别",
+          "items": [
+            {
+              "name": "microsoft/markitdown",
+              "lang": "Python",
+              "stars": 201271,
+              "at": "2026-12-07T09:12:59Z",
+              "desc": "微软开源的 Python 工具，将各类文档与 Office 文件一键转换为 Markdown"
+            },
+            {
+              "name": "Stirling-Tools/Stirling-PDF",
+              "lang": "TypeScript",
+              "stars": 98703,
+              "at": "2026-12-11T04:18:27Z",
+              "desc": "浏览器里的 PDF 工具箱，支持编辑、拆分、合并和格式转换。",
+              "added": true
+            },
+            {
+              "name": "oomol-lab/pdf-craft",
+              "lang": "Python",
+              "stars": 6891,
+              "at": "2026-12-07T02:29:05Z",
+              "desc": "专注于扫描版书籍 PDF 的智能解析与格式转换工具（支持转 EPUB/Markdown 与翻译）"
+            },
+            {
+              "name": "mindee/doctr",
+              "lang": "Python",
+              "stars": 6462,
+              "at": "2026-12-10T01:54:42Z",
+              "desc": "基于深度学习的高性能开源文档文字识别（OCR）库"
+            },
+            {
+              "name": "tajirhas9/pdf2epub-ai",
+              "lang": "Python",
+              "stars": 350,
+              "at": "2026-12-09T09:17:08Z",
+              "desc": "LLM 辅助的 PDF 转重排型 EPUB3 电子书转换器（支持 OCR）"
+            }
+          ]
+        },
+        {
+          "title": "翻译与有声书",
+          "items": [
+            {
+              "name": "santinic/audiblez",
+              "lang": "Python",
+              "stars": 9061,
+              "at": "2026-12-02T08:03:50Z",
+              "desc": "将 EPUB 电子书一键合成为有声读物（Audiobook）的 Python 工具"
+            },
+            {
+              "name": "guaguastandup/zotero-pdf2zh",
+              "lang": "Python",
+              "stars": 8834,
+              "at": "2026-12-10T01:55:52Z",
+              "desc": "Zotero PDF 中文双语对照翻译插件（基于 PDFMathTranslate）"
+            },
+            {
+              "name": "deusyu/translate-book",
+              "lang": "Python",
+              "stars": 2573,
+              "at": "2026-12-03T00:57:00Z",
+              "desc": "利用并行子智能体实现整本 PDF/DOCX/EPUB 电子书多语言翻译的 Agent Skill"
+            }
+          ]
+        },
+        {
+          "title": "电子书与书库",
+          "items": [
+            {
+              "name": "hehonghui/awesome-english-ebooks",
+              "lang": "CSS",
+              "stars": 40432,
+              "at": "2026-11-26T01:53:10Z",
+              "desc": "《经济学人》《纽约客》等英文外刊免费电子书（EPUB/MOBI/PDF）每周更新下载"
+            },
+            {
+              "name": "jbiaojerry/ebook-treasure-chest",
+              "lang": "Python",
+              "stars": 25447,
+              "at": "2026-12-09T00:51:53Z",
+              "desc": "电子书下载资源宝库，汇聚主流读书 App 书单与经典电子书下载链接"
+            },
+            {
+              "name": "bookorbit/bookorbit",
+              "lang": "TypeScript",
+              "stars": 7683,
+              "at": "2026-12-10T01:47:12Z",
+              "desc": "自托管个人数字图书馆与有声书/电子书阅读空间（支持 OPDS 与 OIDC）"
+            },
+            {
+              "name": "kingstacker/Libzora",
+              "lang": "C#",
+              "stars": 136,
+              "at": "2026-12-08T01:02:16Z",
+              "desc": "基于 Avalonia (.NET) 的跨平台电子书管理与 Kindle 伴侣，支持 USB 双向同步标注与格式转换"
+            }
+          ]
+        },
+        {
+          "title": "笔记与知识库",
+          "items": [
+            {
+              "name": "obsidianmd/obsidian-skills",
+              "lang": "Shell",
+              "stars": 58388,
+              "at": "2026-12-10T01:51:18Z",
+              "desc": "Obsidian 官方 Agent Skills，教会智能体操作 Markdown、Bases 与 JSON Canvas"
+            },
+            {
+              "name": "Tencent/WeKnora",
+              "lang": "Go",
+              "stars": 39401,
+              "at": "2026-12-10T01:57:55Z",
+              "desc": "腾讯开源的 LLM 知识库平台，将原始文档转化为可检索 RAG、自主推理 Agent 与自维护 Wiki"
+            },
+            {
+              "name": "joeseesun/qiaomu-anything-to-notebooklm",
+              "lang": "Python",
+              "stars": 6663,
+              "at": "2026-12-05T08:15:05Z",
+              "desc": "支持公众号、网页、YouTube、PDF 等多源内容导入 NotebookLM 并生成播客/PPT/导图的 Skill"
+            },
+            {
+              "name": "echohive42/AI-reads-books-page-by-page",
+              "lang": "Python",
+              "stars": 3533,
+              "at": "2026-12-01T00:58:37Z",
+              "desc": "逐页解析 PDF 书籍、提取知识点并生成渐进式摘要的 Python 脚本工具"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "网页与信息检索",
+      "groups": [
+        {
+          "title": "网页采集与解析",
+          "items": [
+            {
+              "name": "firecrawl/firecrawl",
+              "lang": "TypeScript",
+              "stars": 219795,
+              "at": "2026-12-10T00:33:41Z",
+              "desc": "为 AI Agent 提供网页抓取、全文转 Markdown 与全网搜索的知识基础设施"
+            },
+            {
+              "name": "D4Vinci/Scrapling",
+              "lang": "Python",
+              "stars": 109188,
+              "at": "2026-12-03T00:53:35Z",
+              "desc": "高性能隐匿式 Python 网页爬虫框架，兼顾单次请求与全站抓取并支持 MCP"
+            },
+            {
+              "name": "unclecode/crawl4ai",
+              "lang": "Python",
+              "stars": 88919,
+              "at": "2026-12-10T00:33:46Z",
+              "desc": "面向 AI Agent 与 RAG 的开源网页爬虫与数据提取引擎，支持自托管与结构化 Markdown 输出"
+            },
+            {
+              "name": "scrapy/scrapy",
+              "lang": "Python",
+              "stars": 65877,
+              "at": "2026-12-10T00:34:00Z",
+              "desc": "Python 经典高速网页爬虫与数据抓取框架"
+            },
+            {
+              "name": "apify/crawlee",
+              "lang": "TypeScript",
+              "stars": 26751,
+              "at": "2026-12-10T00:33:55Z",
+              "desc": "Node.js/TypeScript 网页抓取与浏览器自动化库，兼容 Playwright/Puppeteer 与代理轮换"
+            }
+          ]
+        },
+        {
+          "title": "浏览器与自动化",
+          "items": [
+            {
+              "name": "browser-use/browser-use",
+              "lang": "Python",
+              "stars": 123327,
+              "at": "2026-12-03T00:54:57Z",
+              "desc": "高隐匿性 AI Agent 浏览器自动化基础设施，擅长绕过反爬验证执行网页任务"
+            },
+            {
+              "name": "jackwener/OpenCLI",
+              "lang": "JavaScript",
+              "stars": 33249,
+              "at": "2026-12-10T02:19:15Z",
+              "desc": "将任意网站变成命令行工具并为 AI Agent 自动化操作已登录 Chrome 的开源项目（内置 170+ 站点适配器）"
+            },
+            {
+              "name": "lexmount/moli",
+              "lang": "Rust",
+              "stars": 25131,
+              "at": "2026-11-25T00:31:58Z",
+              "desc": "基于 Rust 构建的轻量高速、高兼容性 AI Agent 无头浏览器"
+            },
+            {
+              "name": "cloudflare/kitesurf",
+              "lang": "TypeScript",
+              "stars": 2871,
+              "at": "2026-12-10T02:05:30Z",
+              "desc": "Cloudflare 推出的运行在 Workers 上的实验性无头浏览器引擎"
+            }
+          ]
+        },
+        {
+          "title": "跨平台检索",
+          "items": [
+            {
+              "name": "Panniantong/Agent-Reach",
+              "lang": "Python",
+              "stars": 119886,
+              "at": "2026-12-01T00:45:23Z",
+              "desc": "零 API 费用的 AI Agent 全网信息读取 CLI，支持 X、Reddit、YouTube、B站、小红书等"
+            },
+            {
+              "name": "mvanhorn/last30days-skill",
+              "lang": "Python",
+              "stars": 83884,
+              "at": "2026-12-10T01:57:31Z",
+              "desc": "面向 AI Agent 的全网社交舆情检索 Skill，自动调研 Reddit、X、YouTube、TikTok 等 15+ 平台近 30 天讨论"
+            },
+            {
+              "name": "NanmiCoder/MediaCrawler",
+              "lang": "其他",
+              "stars": 72024,
+              "at": "2026-11-26T02:03:27Z",
+              "desc": "知名多平台自媒体数据爬虫项目（注：该仓库已归档并永久停止维护、清空代码）（已归档）"
+            },
+            {
+              "name": "Jesseovo/last30days-skill-cn",
+              "lang": "Python",
+              "stars": 2386,
+              "at": "2026-08-18T14:25:23Z",
+              "desc": "中文互联网研究 Skill，检索 8 大平台近 30 天讨论与每日热榜并生成带出处的调研报告"
+            }
+          ]
+        },
+        {
+          "title": "新闻与订阅",
+          "items": [
+            {
+              "name": "sansan0/TrendRadar",
+              "lang": "TypeScript",
+              "stars": 64344,
+              "at": "2026-12-01T02:43:19Z",
+              "desc": "AI 驱动的多平台热点与舆情监控雷达，支持 RSS、MCP 对话分析与微信/飞书/TG 智能推送"
+            },
+            {
+              "name": "newsnext/newsnow",
+              "lang": "TypeScript",
+              "stars": 22725,
+              "at": "2026-12-07T02:27:48Z",
+              "desc": "界面优雅的实时全网热点新闻聚合阅读器"
+            },
+            {
+              "name": "Thysrael/Horizon",
+              "lang": "Python",
+              "stars": 15898,
+              "at": "2026-11-29T08:00:43Z",
+              "desc": "开源 AI 个人新闻雷达，自动抓取并生成中英双语每日简报"
+            },
+            {
+              "name": "whiteguo233/OpenBiliClaw",
+              "lang": "Python",
+              "stars": 3921,
+              "at": "2026-08-14T14:53:54Z",
+              "desc": "本地运行的个人全网内容推荐 Agent，持续学习兴趣并从 B站、小红书、YouTube 等 14 个平台筛选内容"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "大模型与机器学习",
+      "groups": [
+        {
+          "title": "大模型原理",
+          "items": [
+            {
+              "name": "Lordog/dive-into-llms",
+              "lang": "Jupyter Notebook",
+              "stars": 62290,
+              "at": "2026-11-30T03:04:03Z",
+              "desc": "《动手学大模型 Dive into LLMs》系列中文编程实践教程"
+            },
+            {
+              "name": "ZJU-LLMs/Foundations-of-LLMs",
+              "lang": "其他",
+              "stars": 18781,
+              "at": "2026-12-01T00:45:44Z",
+              "desc": "《Foundations of LLMs》：系统学习大语言模型基础理论的开源书籍"
+            },
+            {
+              "name": "afshinea/stanford-cme-295-transformers-large-language-models",
+              "lang": "其他",
+              "stars": 5231,
+              "at": "2026-12-12T02:30:28Z",
+              "desc": "斯坦福 CME 295 课程速查表，梳理 Transformer 和大语言模型的核心知识。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "模型训练与推理",
+          "items": [
+            {
+              "name": "JustVugg/colibri",
+              "lang": "C",
+              "stars": 56115,
+              "at": "2026-12-10T01:49:16Z",
+              "desc": "纯 C 编写的 MoE 大模型分层推理引擎（GPU + 内存 + NVMe 流式加载），可在消费级硬件运行前沿大模型"
+            },
+            {
+              "name": "FareedKhan-dev/train-llm-from-scratch",
+              "lang": "Python",
+              "stars": 13427,
+              "at": "2026-12-10T00:31:16Z",
+              "desc": "从零训练大语言模型的直白教程，涵盖数据下载、训练到文本生成全流程"
+            },
+            {
+              "name": "FareedKhan-dev/kimi-k3-in-c",
+              "lang": "C",
+              "stars": 13273,
+              "at": "2026-12-07T03:55:30Z",
+              "desc": "纯 C99 手写推理引擎，无 GPU/BLAS 依赖在单 CPU + 8.24GB 内存上运行 2.78T 参数 Kimi K3"
+            },
+            {
+              "name": "raiyanyahya/how-to-train-your-gpt",
+              "lang": "Jupyter Notebook",
+              "stars": 4299,
+              "at": "2026-12-11T04:17:21Z",
+              "desc": "从零构建现代大语言模型的入门教程，结合逐行注释解释代码。",
+              "added": true
+            },
+            {
+              "name": "arman-bd/guppylm",
+              "lang": "Python",
+              "stars": 4139,
+              "at": "2026-12-11T11:49:09Z",
+              "desc": "约 900 万参数的实验性小语言模型，用小鱼的口吻聊天。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "机器学习与工程",
+          "items": [
+            {
+              "name": "harvard-edge/cs249r_book",
+              "lang": "Python",
+              "stars": 30458,
+              "at": "2026-12-07T02:43:48Z",
+              "desc": "哈佛 CS249r《机器学习系统》开源教材，涵盖基础、扩展、Agentic AI 与具身智能"
+            },
+            {
+              "name": "duoan/TorchCode",
+              "lang": "Jupyter Notebook",
+              "stars": 4837,
+              "at": "2026-12-07T02:42:49Z",
+              "desc": "PyTorch 版 LeetCode：从零手写 Softmax、Attention、GPT-2 等核心算子并自动评测"
+            },
+            {
+              "name": "gavinkhung/machine-learning-visualized",
+              "lang": "TeX",
+              "stars": 2160,
+              "at": "2026-12-10T01:43:54Z",
+              "desc": "基于 Jupyter Notebook 与 NumPy 从第一性原理推导并可视化经典机器学习算法"
+            },
+            {
+              "name": "Ramakm/AI-Engineering",
+              "lang": "Jupyter Notebook",
+              "stars": 1496,
+              "at": "2026-12-08T00:57:46Z",
+              "desc": "从零学习 AI 工程的 Jupyter Notebook 实践合集，覆盖数学、PyTorch、Transformer 与 RAG"
+            },
+            {
+              "name": "aporiafox/AI-Xue",
+              "lang": "Typst",
+              "stars": 871,
+              "at": "2026-12-08T00:56:16Z",
+              "desc": "《AI 学》免费高中 AI 与大模型数学开源教材（Typst 排版 + 交互实验）"
+            }
+          ]
+        },
+        {
+          "title": "Agent 与 RAG 教程",
+          "items": [
+            {
+              "name": "datawhalechina/hello-agents",
+              "lang": "Python",
+              "stars": 89816,
+              "at": "2026-11-26T03:11:36Z",
+              "desc": "Datawhale 开源的《从零开始构建智能体》中文原理与实践教程"
+            },
+            {
+              "name": "microsoft/ai-agents-for-beginners",
+              "lang": "Jupyter Notebook",
+              "stars": 83006,
+              "at": "2026-11-26T03:09:01Z",
+              "desc": "微软官方出品的《AI Agents 入门》18 课系列实践课程"
+            },
+            {
+              "name": "shareAI-lab/learn-claude-code",
+              "lang": "Python",
+              "stars": 81614,
+              "at": "2026-11-26T03:11:41Z",
+              "desc": "从 0 到 1 手把手构建类 Claude Code 的轻量级 Agent Harness 教学项目"
+            },
+            {
+              "name": "Nicolepcx/ai-agents-the-definitive-guide",
+              "lang": "Jupyter Notebook",
+              "stars": 3116,
+              "at": "2026-12-03T00:54:27Z",
+              "desc": "《AI Agents 权威指南》配套代码库，涵盖 LangGraph、评测框架、安全与生产部署"
+            },
+            {
+              "name": "langchain-ai/agents-from-scratch",
+              "lang": "Jupyter Notebook",
+              "stars": 2476,
+              "at": "2026-12-10T01:44:00Z",
+              "desc": "LangChain 官方《从零构建智能体》教程，手把手实现带人机协同与记忆的邮件助手"
+            },
+            {
+              "name": "pguso/rag-from-scratch",
+              "lang": "JavaScript",
+              "stars": 1675,
+              "at": "2026-12-10T00:35:24Z",
+              "desc": "从零手写本地 RAG（检索增强生成）教学项目，深入理解向量嵌入、检索与上下文增强原理"
+            },
+            {
+              "name": "Moh4696/build-ai-agents-free",
+              "lang": "Python",
+              "stars": 399,
+              "at": "2026-12-08T01:05:39Z",
+              "desc": "零成本从零构建 AI Agent 的开源教程，基于免费模型额度与 LangChain 实现工具调用与记忆"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "学术与开放数据",
+      "groups": [
+        {
+          "title": "调研与研究方法",
+          "items": [
+            {
+              "name": "HKUSTDial/Supervisor-Skills",
+              "lang": "Python",
+              "stars": 14736,
+              "at": "2026-12-07T02:25:55Z",
+              "desc": "将博导十年科研经验封装为 AI 科研副导师 Skills，覆盖从选题到论文投稿全流程"
+            },
+            {
+              "name": "LearningCircuit/local-deep-research",
+              "lang": "Python",
+              "stars": 9782,
+              "at": "2026-12-11T10:21:21Z",
+              "desc": "可接入本地或云端大模型的深度调研工具，支持多来源检索和报告生成。",
+              "added": true
+            },
+            {
+              "name": "brycewang-stanford/Auto-Empirical-Research-Skills",
+              "lang": "Stata",
+              "stars": 5556,
+              "at": "2026-11-30T03:23:17Z",
+              "desc": "斯坦福团队维护的 23,000+ 社科可复现实证研究 Agent Skills 库"
+            }
+          ]
+        },
+        {
+          "title": "论文与专利写作",
+          "items": [
+            {
+              "name": "Imbad0202/academic-research-skills",
+              "lang": "Python",
+              "stars": 60554,
+              "at": "2026-12-03T01:02:59Z",
+              "desc": "面向 Claude Code 的学术研究全流程 Skills（调研 → 写作 → 审稿 → 修改 → 定稿）"
+            },
+            {
+              "name": "handsomestWei/patent-disclosure-skill",
+              "lang": "Python",
+              "stars": 14238,
+              "at": "2026-12-10T02:03:16Z",
+              "desc": "《中国专利 Skill》：辅助专利挖掘、发明/实用/外观交底书编写与审查答复"
+            },
+            {
+              "name": "gulucaptain/Best-Paper-Writing-Skill",
+              "lang": "TeX",
+              "stars": 1668,
+              "at": "2026-12-10T02:11:52Z",
+              "desc": "提炼自 60 篇顶会最佳论文的学术写作 Skill（CVPR/ICCV/NeurIPS 风格摘要、引言与实验撰写）"
+            }
+          ]
+        },
+        {
+          "title": "开放数据集",
+          "items": [
+            {
+              "name": "awesomedata/awesome-public-datasets",
+              "lang": "其他",
+              "stars": 80879,
+              "at": "2026-11-30T03:08:31Z",
+              "desc": "按主题分类的高质量公开数据集大全（Awesome Public Datasets）"
+            },
+            {
+              "name": "hasaneyldrm/exercises-dataset",
+              "lang": "HTML",
+              "stars": 24458,
+              "at": "2026-11-26T01:31:53Z",
+              "desc": "含 1,324 个动作 GIF、肌群与器械标注的 6 语言健身动作开源数据集"
+            },
+            {
+              "name": "xiaoyang111222/cn-math-taxonomy",
+              "lang": "Python",
+              "stars": 10893,
+              "at": "2026-12-01T00:46:23Z",
+              "desc": "中国中小学 11 学科知识图谱公开数据集（JSON），含知识点、先修关系与 1.7 万道题"
+            }
+          ]
+        },
+        {
+          "title": "古籍与诗词",
+          "items": [
+            {
+              "name": "baojie/shiji-kb",
+              "lang": "HTML",
+              "stars": 3963,
+              "at": "2026-12-05T08:11:05Z",
+              "desc": "《史记知识库》：用 AI 将《史记》57 万字转化为含实体、事件、时间线与地图的交互式知识图谱"
+            },
+            {
+              "name": "palemoky/chinese-poetry-api",
+              "lang": "Go",
+              "stars": 3827,
+              "at": "2026-11-29T01:59:22Z",
+              "desc": "《诗泉》：支持语义搜索与 MCP 协议的高性能中国古诗词 Go API 服务"
+            },
+            {
+              "name": "xr843/Master-skill",
+              "lang": "Python",
+              "stars": 622,
+              "at": "2026-12-10T02:00:23Z",
+              "desc": "基于权威佛典语料库（CBETA/SuttaCentral/BDRC）构建的可溯源佛教 AI Skills 与 MCP 服务"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "课程与自主学习",
+      "groups": [
+        {
+          "title": "AI 导学与复习",
+          "items": [
+            {
+              "name": "HKUDS/DeepTutor",
+              "lang": "Python",
+              "stars": 67077,
+              "at": "2026-12-12T04:00:38Z",
+              "desc": "个性化 AI 家教，围绕学习材料提供持续辅导与答疑。",
+              "added": true
+            },
+            {
+              "name": "THU-MAIC/OpenMAIC",
+              "lang": "TypeScript",
+              "stars": 47047,
+              "at": "2026-12-09T09:16:23Z",
+              "desc": "清华大学推出的开源多智能体互动课堂，一键体验沉浸式多 Agent 学习"
+            },
+            {
+              "name": "zarazhangrui/youtube-digest",
+              "lang": "JavaScript",
+              "stars": 1876,
+              "at": "2026-12-12T04:03:30Z",
+              "desc": "把 YouTube 视频整理成学习笔记，提供双语逐字稿、内容概览和难点讲解。",
+              "added": true
+            },
+            {
+              "name": "dmoshehun-prog/learn-from-materials",
+              "lang": "Python",
+              "stars": 1636,
+              "at": "2026-12-05T08:29:50Z",
+              "desc": "将 PDF、书籍与论文转化为可追溯、可测验、可做笔记的交互式学习网页"
+            },
+            {
+              "name": "helixnow/deep-student",
+              "lang": "TypeScript",
+              "stars": 499,
+              "at": "2026-12-10T00:34:18Z",
+              "desc": "开源、本地优先的 AI 学习工作台，集成思维导图、RAG 与 FSRS 间隔重复闪卡"
+            }
+          ]
+        },
+        {
+          "title": "计算机与系统设计",
+          "items": [
+            {
+              "name": "ossu/computer-science",
+              "lang": "HTML",
+              "stars": 213073,
+              "at": "2026-11-24T06:30:09Z",
+              "desc": "OSSU 计算机科学免费自学完整课程体系（开源大学路线图）"
+            },
+            {
+              "name": "storytold/craft-anything",
+              "lang": "Rust",
+              "stars": 52132,
+              "at": "2026-12-09T09:21:53Z",
+              "desc": "《Craft Anything》：拆解各类经典软件底层原理并从零亲手实现的开源项目"
+            },
+            {
+              "name": "PKUanonym/REKCARC-TSC-UHT",
+              "lang": "HTML",
+              "stars": 38177,
+              "at": "2026-12-11T04:20:11Z",
+              "desc": "清华大学计算机系课程攻略，按课程整理学习资料与修读经验。",
+              "added": true
+            },
+            {
+              "name": "liquidslr/system-design-notes",
+              "lang": "其他",
+              "stars": 29844,
+              "at": "2026-12-11T11:49:36Z",
+              "desc": "《System Design Interview》读书笔记，适合复习系统设计与架构面试题。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "数学与通识教材",
+          "items": [
+            {
+              "name": "TapXWorld/ChinaTextbook",
+              "lang": "其他",
+              "stars": 85768,
+              "at": "2026-12-10T04:30:39Z",
+              "desc": "汇集小学、初中、高中及大学阶段的 PDF 教材。",
+              "added": true
+            },
+            {
+              "name": "rossant/awesome-math",
+              "lang": "Python",
+              "stars": 17251,
+              "at": "2026-12-02T09:53:01Z",
+              "desc": "精选数学学习与研究资源清单（Awesome Math）"
+            },
+            {
+              "name": "Developer-Y/math-science-video-lectures",
+              "lang": "其他",
+              "stars": 4267,
+              "at": "2026-11-29T02:03:44Z",
+              "desc": "数理科学视频公开课资源汇总清单"
+            },
+            {
+              "name": "siknet/FreePEP",
+              "lang": "Python",
+              "stars": 1905,
+              "at": "2026-12-10T02:19:30Z",
+              "desc": "人教社电子教材开源下载工具"
+            }
+          ]
+        },
+        {
+          "title": "英语学习",
+          "items": [
+            {
+              "name": "designfuchen/word-atlas",
+              "lang": "TypeScript",
+              "stars": 5844,
+              "at": "2026-12-05T08:19:38Z",
+              "desc": "《词光 Word Atlas》：含 7,298 个雅思插画词汇、英美发音与 FSRS 记忆复习的开源应用与数据集"
+            },
+            {
+              "name": "tangshimin/MuJing",
+              "lang": "Kotlin",
+              "stars": 4965,
+              "at": "2026-12-08T00:58:23Z",
+              "desc": "《幕境》：通过电影、美剧或文档真实语境记忆英语单词的桌面应用"
+            },
+            {
+              "name": "iChochy/NCE",
+              "lang": "JavaScript",
+              "stars": 4687,
+              "at": "2026-12-07T02:27:16Z",
+              "desc": "《新概念英语》全四册在线课文朗读、单句点读与中英对照学习网站"
+            },
+            {
+              "name": "lilinji/English",
+              "lang": "其他",
+              "stars": 2166,
+              "at": "2026-12-09T09:15:26Z",
+              "desc": "轻量级英语学习在线小站"
+            }
+          ]
+        },
+        {
+          "title": "医学训练",
+          "items": [
+            {
+              "name": "xlykqvq/clinical-quiz",
+              "lang": "HTML",
+              "stars": 4,
+              "at": "2026-11-27T05:14:58Z",
+              "desc": "临床医学概论考试复习刷题网站，含选择/简答/论述题与错题本功能"
+            },
+            {
+              "name": "yuningming/vp-trainer",
+              "lang": "JavaScript",
+              "stars": 2,
+              "at": "2026-11-27T05:14:54Z",
+              "desc": "临床医学概论虚拟病人问诊与诊疗训练系统"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "投资与独立经营",
+      "groups": [
+        {
+          "title": "市场行情与投研",
+          "items": [
+            {
+              "name": "Open-Dev-Society/OpenStock",
+              "lang": "TypeScript",
+              "stars": 22516,
+              "at": "2026-12-10T01:53:53Z",
+              "desc": "开源免费的美股/金融市场行情监控平台，支持实时价格追踪、个性化预警与公司深度洞察"
+            },
+            {
+              "name": "muxuuu/serenity-skill",
+              "lang": "Python",
+              "stars": 4217,
+              "at": "2026-12-10T02:06:52Z",
+              "desc": "聚焦供应链瓶颈与产业链研究的股票投研 Agent Skill"
+            }
+          ]
+        },
+        {
+          "title": "量化交易与回测",
+          "items": [
+            {
+              "name": "HKUDS/AI-Trader",
+              "lang": "Python",
+              "stars": 23575,
+              "at": "2026-12-01T13:57:22Z",
+              "desc": "香港大学数据智能实验室开源的全自动 Agent 原生金融交易框架"
+            },
+            {
+              "name": "paperswithbacktest/awesome-systematic-trading",
+              "lang": "Python",
+              "stars": 16430,
+              "at": "2026-12-02T08:03:19Z",
+              "desc": "系统化/量化交易开源库、策略、论文与回测资源大全"
+            },
+            {
+              "name": "Jakeschincariol/day-trader-skill",
+              "lang": "Python",
+              "stars": 11895,
+              "at": "2026-12-02T08:03:57Z",
+              "desc": "面向日内交易的 11 个 Claude Skills：图表扫描、突发新闻追踪、买卖点计时与模拟回测"
+            }
+          ]
+        },
+        {
+          "title": "独立开发与副业",
+          "items": [
+            {
+              "name": "1c7/chinese-independent-developer",
+              "lang": "其他",
+              "stars": 62685,
+              "at": "2026-11-24T06:28:02Z",
+              "desc": "中国独立开发者开源与商业化项目分享汇总列表"
+            },
+            {
+              "name": "yikart/AiToEarn",
+              "lang": "TypeScript",
+              "stars": 29265,
+              "at": "2026-12-10T01:58:42Z",
+              "desc": "AI 驱动的内容变现与自动化赚钱开源项目"
+            },
+            {
+              "name": "easychen/opc-methodology",
+              "lang": "PHP",
+              "stars": 17180,
+              "at": "2026-11-24T06:28:07Z",
+              "desc": "《一人企业方法论》第二版，面向独立开发者、自媒体与副业人群的实战指南"
+            },
+            {
+              "name": "XiaomingX/ai-money-maker-handbook",
+              "lang": "CSS",
+              "stars": 12519,
+              "at": "2026-12-02T09:36:46Z",
+              "desc": "AI 副业赚钱项目与变现思路大集合"
+            },
+            {
+              "name": "codeman008/Financial_freedom",
+              "lang": "其他",
+              "stars": 8926,
+              "at": "2026-12-05T08:22:49Z",
+              "desc": "技术向赚钱与投资理财指南文档合集"
+            },
+            {
+              "name": "ReScienceLab/opc-skills",
+              "lang": "Python",
+              "stars": 1961,
+              "at": "2026-11-30T03:23:36Z",
+              "desc": "面向独立创业者/一人公司（Solopreneurs）的 Agent Skills 集合（含 SEO/GEO 等）"
+            }
+          ]
+        },
+        {
+          "title": "闲鱼运营",
+          "items": [
+            {
+              "name": "Usagi-org/ai-goofish-monitor",
+              "lang": "Python",
+              "stars": 22158,
+              "at": "2026-12-10T00:29:05Z",
+              "desc": "基于 Playwright 与 AI 的闲鱼多任务实时/定时监控与智能选品分析系统"
+            },
+            {
+              "name": "shaxiu/XianyuAutoAgent",
+              "lang": "Python",
+              "stars": 10028,
+              "at": "2026-12-10T00:29:15Z",
+              "desc": "7×24 小时闲鱼自动化值守客服机器人，支持多专家协同决策与智能议价"
+            },
+            {
+              "name": "GuDong2003/xianyu-auto-reply-fix",
+              "lang": "Python",
+              "stars": 3179,
+              "at": "2026-12-10T00:29:22Z",
+              "desc": "闲鱼智能客服系统，支持多账号管理、AI 自动回复、自动发货确认与 Web 后台"
+            },
+            {
+              "name": "Christ9038/Ydisks-Xianyu-Helper",
+              "lang": "Go",
+              "stars": 2667,
+              "at": "2026-12-11T04:23:40Z",
+              "desc": "用 Go 和 React 构建的闲鱼多账号管理工具，支持自动发货和消息回复。",
+              "added": true
+            },
+            {
+              "name": "Mxucc/xianyu-super-butler",
+              "lang": "Python",
+              "stars": 2468,
+              "at": "2026-11-26T12:01:39Z",
+              "desc": "《闲鱼超级管家》：在 xianyu-auto-reply 基础上重构现代化前端 UI 的闲鱼自动化管理后台"
+            },
+            {
+              "name": "chemmhi/FishAgent",
+              "lang": "TypeScript",
+              "stars": 633,
+              "at": "2026-12-10T01:47:25Z",
+              "desc": "面向闲鱼卖家的 AI 运营自动化平台，支持 AI 客服、自动回复、商品订单管理与卡密自动发货"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "系统与网络工具",
+      "groups": [
+        {
+          "title": "桌面与设备管理",
+          "items": [
+            {
+              "name": "tw93/Mole",
+              "lang": "Shell",
+              "stars": 77973,
+              "at": "2026-12-10T01:57:38Z",
+              "desc": "开源轻量化 Mac 与 PC 系统清理优化工具（支持高速 CLI 与原生桌面端）"
+            },
+            {
+              "name": "Raphire/Win11Debloat",
+              "lang": "PowerShell",
+              "stars": 65396,
+              "at": "2026-12-10T01:48:06Z",
+              "desc": "轻量级 Windows 10/11 系统精简 PowerShell 脚本，一键移除预装软件与遥测"
+            },
+            {
+              "name": "krisgfx9/Wireless-Device-Battery-Monitor",
+              "lang": "C++",
+              "stars": 7226,
+              "at": "2026-12-11T04:21:52Z",
+              "desc": "在 Windows 10/11 任务栏查看无线鼠标、耳机、键盘和手柄的剩余电量。",
+              "added": true
+            },
+            {
+              "name": "ZihangDong/toolknit-desktop",
+              "lang": "JavaScript",
+              "stars": 2873,
+              "at": "2026-12-10T01:59:40Z",
+              "desc": "开源多功能桌面端工具箱，支持音视频、图片、PDF 与 AI 一站式本地处理"
+            }
+          ]
+        },
+        {
+          "title": "浏览器与移动工具",
+          "items": [
+            {
+              "name": "gkd-kit/gkd",
+              "lang": "Kotlin",
+              "stars": 46300,
+              "at": "2026-12-09T09:14:32Z",
+              "desc": "基于无障碍与高级选择器的安卓屏幕自定义自动点击应用（常用于跳过开屏广告等）"
+            },
+            {
+              "name": "zhaoolee/ChromeAppHeroes",
+              "lang": "JavaScript",
+              "stars": 25974,
+              "at": "2026-12-10T00:32:27Z",
+              "desc": "《Chrome 插件英雄榜》：为优秀 Chrome 扩展编写中文使用说明书"
+            }
+          ]
+        },
+        {
+          "title": "网络工具与资料",
+          "items": [
+            {
+              "name": "bannedbook/fanqiang",
+              "lang": "Kotlin",
+              "stars": 58990,
+              "at": "2026-12-02T08:59:07Z",
+              "desc": "科学上网与网络代理工具原理及资源汇总"
+            },
+            {
+              "name": "hoochanlon/fq-book",
+              "lang": "Shell",
+              "stars": 9872,
+              "at": "2026-12-10T01:44:07Z",
+              "desc": "《这本书能让你连接互联网》：深入浅出讲解代理、隧道、VPN 与网络协议原理的开源电子书"
+            },
+            {
+              "name": "rawfilejson/awesome-osint-arsenal",
+              "lang": "Shell",
+              "stars": 4634,
+              "at": "2026-12-01T00:44:45Z",
+              "desc": "开源情报（OSINT）与网络侦察工具箱，集成 100+ 社工、地理与取证工具"
+            },
+            {
+              "name": "hwdsl2/wireguard-install",
+              "lang": "Shell",
+              "stars": 4023,
+              "at": "2026-12-11T04:17:35Z",
+              "desc": "适用于多种 Linux 发行版和树莓派系统的 WireGuard VPN 服务端安装脚本。",
+              "added": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "下载与影音",
+      "groups": [
+        {
+          "title": "文件与媒体下载",
+          "items": [
+            {
+              "name": "imputnet/cobalt",
+              "lang": "Svelte",
+              "stars": 47925,
+              "at": "2026-12-09T09:15:41Z",
+              "desc": "简洁高效的开源全网音视频与社交媒体内容下载工具"
+            },
+            {
+              "name": "XiaoYouChR/Ghost-Downloader-3",
+              "lang": "Python",
+              "stars": 25562,
+              "at": "2026-11-26T01:39:23Z",
+              "desc": "基于 Python + Qt/Fluent Design 的现代化全能跨平台高速下载器"
+            },
+            {
+              "name": "OpenSelena/libreget",
+              "lang": "Rust",
+              "stars": 7898,
+              "at": "2026-12-08T01:05:54Z",
+              "desc": "基于 Tauri 2.0 + Rust 的开源下载管理器与离线媒体工具箱，支持 1,800+ 站点"
+            },
+            {
+              "name": "oop7/YTSage",
+              "lang": "Python",
+              "stars": 4778,
+              "at": "2026-11-30T11:49:30Z",
+              "desc": "界面简洁的桌面端 YouTube 下载器（基于 yt-dlp），支持格式选择、字幕与 SponsorBlock"
+            }
+          ]
+        },
+        {
+          "title": "视频客户端与片源",
+          "items": [
+            {
+              "name": "youhunwl/TVAPP",
+              "lang": "JavaScript",
+              "stars": 30966,
+              "at": "2026-12-07T02:29:17Z",
+              "desc": "Android TV 电视盒子应用与 TVBox/影视仓接口配置资源合集"
+            },
+            {
+              "name": "laoma528/awesome-zhuiju-free",
+              "lang": "JavaScript",
+              "stars": 18245,
+              "at": "2026-12-10T01:48:14Z",
+              "desc": "每日自动检测有效性的免费无广告追剧资源、TVBox 配置与 IPTV 直播源指南"
+            },
+            {
+              "name": "Avaneesh-Inamdar/Stream-Tube-Desktop",
+              "lang": "Rust",
+              "stars": 2784,
+              "at": "2026-12-12T00:18:35Z",
+              "desc": "适用于 Windows、Linux 和 Android 的 YouTube 客户端，集成 SponsorBlock 和 DeArrow。",
+              "added": true
+            }
+          ]
+        },
+        {
+          "title": "电视直播",
+          "items": [
+            {
+              "name": "Free-TV/IPTV",
+              "lang": "Python",
+              "stars": 22627,
+              "at": "2026-12-10T02:19:01Z",
+              "desc": "免费公开电视直播频道 M3U 播放列表合集"
+            },
+            {
+              "name": "vbskycn/iptv",
+              "lang": "HTML",
+              "stars": 11306,
+              "at": "2026-12-10T00:32:06Z",
+              "desc": "支持 IPv4/IPv6 双栈的 IPTV 最新可用直播源与电视/手机兼容方案"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "生活与资源导航",
+      "groups": [
+        {
+          "title": "求职与简历",
+          "items": [
+            {
+              "name": "ai-job-search-dev/ai-job-search",
+              "lang": "Python",
+              "stars": 75742,
+              "at": "2026-11-29T02:04:29Z",
+              "desc": "基于 Claude Code 的本地 AI 求职辅助框架，涵盖岗位评估、简历定制、求职信与面试准备"
+            },
+            {
+              "name": "reactive-resume/reactive-resume",
+              "lang": "TypeScript",
+              "stars": 46581,
+              "at": "2026-12-10T01:57:40Z",
+              "desc": "开源、免费且注重隐私的在线简历制作与排版工具"
+            }
+          ]
+        },
+        {
+          "title": "生活指南与出行",
+          "items": [
+            {
+              "name": "eternity4719/HowToLiveBetter",
+              "lang": "HTML",
+              "stars": 79091,
+              "at": "2026-11-25T09:11:59Z",
+              "desc": "《高性价比人生指南》：附原始出处与证据等级的生活、理财、法律、社保与健康决策手册"
+            },
+            {
+              "name": "byoungd/up",
+              "lang": "JavaScript",
+              "stars": 71418,
+              "at": "2026-11-25T01:59:23Z",
+              "desc": "《人生进阶指南》：面向 AI 时代的中英双语终身学习、创业、财富与个人成长指南"
+            },
+            {
+              "name": "shengjidaguai-china/goutoujunshi",
+              "lang": "Python",
+              "stars": 10771,
+              "at": "2026-12-05T08:17:34Z",
+              "desc": "融合心理学、法律与社会学知识库的 Codex 情感关系分析与策略军师"
+            },
+            {
+              "name": "Joooook/12306-mcp",
+              "lang": "TypeScript",
+              "stars": 2565,
+              "at": "2026-12-10T02:10:54Z",
+              "desc": "基于 MCP 协议的 12306 火车票余票与车次查询服务"
+            }
+          ]
+        },
+        {
+          "title": "游戏与兴趣",
+          "items": [
+            {
+              "name": "bobeff/open-source-games",
+              "lang": "Python",
+              "stars": 19060,
+              "at": "2026-12-05T08:29:09Z",
+              "desc": "开源游戏合集列表（Awesome Open Source Games）"
+            },
+            {
+              "name": "SylarLong/iztro",
+              "lang": "TypeScript",
+              "stars": 4547,
+              "at": "2026-12-08T01:01:07Z",
+              "desc": "支持多语言的轻量级紫微斗数排盘 TypeScript 开源库"
+            },
+            {
+              "name": "crafter-station/petdex",
+              "lang": "TypeScript",
+              "stars": 4415,
+              "at": "2026-08-14T14:50:55Z",
+              "desc": "面向 Codex / Claude Code / DSH 等终端助手的动态像素桌面宠物公共画廊"
+            },
+            {
+              "name": "FANzR-arch/Numerologist_skills",
+              "lang": "Python",
+              "stars": 2327,
+              "at": "2026-12-10T02:00:18Z",
+              "desc": "减少大模型排盘幻觉的中国传统术数（奇门遁甲、紫微斗数）工程化 AI Skills"
+            }
+          ]
+        },
+        {
+          "title": "综合资源索引",
+          "items": [
+            {
+              "name": "sindresorhus/awesome",
+              "lang": "其他",
+              "stars": 551722,
+              "at": "2026-12-02T09:43:14Z",
+              "desc": "GitHub 最知名的各类主题精选资源清单总目录（Awesome Lists）"
+            },
+            {
+              "name": "AZeC4/TelegramGroup",
+              "lang": "其他",
+              "stars": 25289,
+              "at": "2026-12-10T00:33:10Z",
+              "desc": "2026 年收集的 10,000+ Telegram 群组与实用机器人 Bot 导航合集"
+            },
+            {
+              "name": "fmhy/edit",
+              "lang": "JavaScript",
+              "stars": 13243,
+              "at": "2026-12-09T09:21:32Z",
+              "desc": "FMHY（FreeMediaHeckYeah）免费数字媒体与开源资源百科编辑仓库"
+            },
+            {
+              "name": "CelaDaniel/free-ai-resources-x",
+              "lang": "其他",
+              "stars": 1056,
+              "at": "2026-12-12T03:48:01Z",
+              "desc": "免费 AI 资源索引，涵盖工具、模型接口、数据集和学习资料。",
+              "added": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
   <script>
-    const DATA = JSON.parse(document.getElementById('stars-data').textContent);
     const LANG_COLORS = {
       Python: '#3572A5',
       TypeScript: '#3178c6',
@@ -591,256 +2454,157 @@
       Vue: '#41b883',
       '-': '#8b949e'
     };
+    const $ = id => document.getElementById(id);
+    const {categories, date} = JSON.parse($('stars-data').textContent);
+    const items = categories.flatMap((cat, c) => cat.groups.flatMap((group, g) =>
+      group.items.map(item => ({...item, c, g, search: [item.name, item.lang, item.desc, cat.title, group.title].join(' ').toLowerCase()}))));
+    const paths = {
+      grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+      list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13', menu:'M3 6h18M3 12h18M3 18h18',
+      close:'M5 5l14 14M19 5 5 19', search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zm-2 5 6 6',
+      calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16', up:'M5 11l7-7 7 7m-7-7v16',
+      external:'M6 18 18 6M7 6h11v11', star:'M12 2l3 6.4 7 1-5 5 .9 7-5.9-3.3-6.2 3.3 1.2-7-5-5 7-1Z',
+      moon:'M20.8 14A9 9 0 1 1 10 3.2 8 8 0 0 0 20.8 14Z',
+      sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+      recent:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2',
+      bot:'M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2ZM12 7V3H9M8 12v3m8-3v3M1 12v3m22-3v3',
+      screen:'M3 4h18v13H3zM12 17v4M8 21h8M7 8l3 2-3 2m6 0h3', code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+      pen:'M3 3l15 4 3 9-5 5-9-3ZM3 3l8 8m5 10 5-5M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+      video:'M3 5h13v14H3zM16 10l6-4v12l-6-4Z', audio:'M3 10v4m4-8v12m5-16v20m5-15v10m4-7v4',
+      write:'M13 4H4v16h16v-9M10 11l9-9 3 3-9 9-4 1Z', book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+      globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-8 10 0 20 8-10 0-20',
+      chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+      science:'M8 3h8M10 3v7l-7 11h18l-7-11V3M7 15h10', cap:'M1 9l11-6 11 6-11 6ZM5 12v5q7 6 14 0v-5m3-2v7',
+      chart:'M3 3v18h18M6 16l5-6 3 3 7-8m-6 0h6v6', tools:'M21 7a6 6 0 0 1-8 7l-7 7-3-3 7-7a6 6 0 0 1 7-8l-4 4 4 4Z',
+      download:'M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5', compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16 8l-2 6-6 2 2-6Z'
+    };
+    const symbols = ['bot','screen','code','pen','video','audio','write','book','globe','chip','science','cap','chart','tools','download','compass'];
+    const tints = ['#6974df','#347fc7','#148c86','#a269cb','#d06665','#bb6297','#b27d28','#447dc3'];
+    const icon = key => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
+    document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
+    $('starlight').innerHTML = Array.from({length:160}, (_,i) =>
+      `<circle cx="${(i*i*13+37*i)%999}" cy="${(i*53)%143}" r="${.4+i%4*.25}" opacity="${.3+i%6*.1}"/>`).join('');
+    $('intro').textContent = `ThreeBOOdy 的 ${items.length} 个项目，分为 ${categories.length} 大类、${categories.flatMap(c => c.groups).length} 个小类`;
+    $('date').textContent = `更新于 ${date}`;
+    const search = $('searchInput'), language = $('langSelect'), sort = $('sortSelect');
+    const nav = $('sidebarNav'), subnav = $('subnav'), content = $('content');
+    let category = -1, group = -1;
+    const langs = new Map();
+    for (const item of items) langs.set(item.lang, (langs.get(item.lang) || 0) + 1);
+    for (const [lang,n] of [...langs].sort((a,b) => b[1]-a[1])) language.add(new Option(`${lang} (${n})`, lang));
 
-    let activeCat = 'all';
-    let searchQuery = '';
-    let activeLang = 'all';
-    let sortBy = 'star-desc';
-    let viewMode = 'grid';
-
-    const searchInput = document.getElementById('searchInput');
-    const clearBtn = document.getElementById('clearBtn');
-    const langSelect = document.getElementById('langSelect');
-    const sortSelect = document.getElementById('sortSelect');
-    const sidebarNav = document.getElementById('sidebarNav');
-    const pillsEl = document.getElementById('categoryPills');
-    const contentEl = document.getElementById('content');
-    const statusText = document.getElementById('statusText');
-    const backTop = document.getElementById('backTop');
-    const themeToggle = document.getElementById('themeToggle');
-    const viewBtns = document.querySelectorAll('.view-btn');
-
-    function esc(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function escapeHTML(text) {
+      return text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
     }
-
-    function safeUrl(url) {
-      return typeof url === 'string' && /^https:\/\//.test(url) ? url : '#';
+    function navButton(id, label, symbol, n) {
+      return `<button class="nav-item" data-cat="${id}" style="--tint:${tints[id%tints.length] || 'currentColor'}">${icon(symbol)}${escapeHTML(label)}<small>${n}</small></button>`;
     }
+    nav.innerHTML = navButton(-1, '全部项目', 'grid', items.length) + navButton(-2, '本次新增', 'recent', items.filter(i => i.added).length)
+      + '<div class="nav-title">主题分类</div>' + categories.map((cat,i) => navButton(i,cat.title,symbols[i],cat.groups.reduce((n,g) => n+g.items.length,0))).join('');
 
-    function renderMd(str) {
-      let out = esc(str);
-      out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
-      out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-      out = out.replace(/\*([^*]+?)\*/g, '<em>$1</em>');
-      out = out.replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, (_, label, url) => {
-        return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-      });
-      return out;
+    function card(item) {
+      const [owner,repo] = item.name.split('/').map(escapeHTML);
+      const cat = categories[item.c], label = escapeHTML(cat.groups[item.g].title);
+      const stars = item.stars >= 1000 ? `${(item.stars/1000).toFixed(1)}k` : item.stars;
+      return `<article>
+        <a class="repo" href="https://github.com/${owner}/${repo}" target="_blank" rel="noopener noreferrer" title="${owner}/${repo}">
+          <span class="avatar" aria-hidden="true">${owner[0].toUpperCase()}<img loading="lazy" src="https://github.com/${owner}.png?size=80" alt="" referrerpolicy="no-referrer"></span>
+          <span class="name"><strong>${repo}</strong><small>${owner}</small></span>${icon('external')}
+        </a>
+        <p>${escapeHTML(item.desc)}</p>
+        <div class="meta">
+          <button data-cat="${item.c}" data-group="${item.g}" title="${escapeHTML(cat.title)} / ${label}">${label}</button>
+          <span class="lang"><i style="background:${LANG_COLORS[item.lang] || '#8791a7'}"></i>${escapeHTML(item.lang)}</span>
+          <span class="stars" title="${item.stars.toLocaleString()} Stars">${icon('star')}${stars}</span>
+        </div>
+      </article>`;
     }
-
-    function parseStars(s) {
-      const str = String(s || '0').trim().toLowerCase();
-      if (str.endsWith('k')) return parseFloat(str) * 1000;
-      return parseFloat(str) || 0;
-    }
-
-    function sortItems(items) {
-      const arr = items.slice();
-      if (sortBy === 'star-desc') {
-        arr.sort((a, b) => parseStars(b.stars) - parseStars(a.stars));
-      } else if (sortBy === 'star-asc') {
-        arr.sort((a, b) => parseStars(a.stars) - parseStars(b.stars));
-      } else if (sortBy === 'name-asc') {
-        arr.sort((a, b) => a.name.localeCompare(b.name));
-      }
-      return arr;
-    }
-
-    const langCounts = {};
-    DATA.forEach(cat => {
-      cat.items.forEach(item => {
-        const l = item.lang && item.lang !== '-' ? item.lang : 'Other';
-        langCounts[l] = (langCounts[l] || 0) + 1;
-      });
-    });
-    Object.entries(langCounts)
-      .sort((a, b) => b[1] - a[1])
-      .forEach(([lang, cnt]) => {
-        const opt = document.createElement('option');
-        opt.value = lang;
-        opt.textContent = `${lang} (${cnt})`;
-        langSelect.appendChild(opt);
-      });
-
-    function renderNav() {
-      const total = DATA.reduce((s, c) => s + c.items.length, 0);
-      let navHtml = `<button class="nav-item ${activeCat === 'all' ? 'active' : ''}" data-cat="all"><span class="nav-label">全部项目</span><span class="nav-count">${total}</span></button>`;
-      let pillsHtml = `<button class="pill ${activeCat === 'all' ? 'active' : ''}" data-cat="all">全部 (${total})</button>`;
-      DATA.forEach((cat, idx) => {
-        const shortName = cat.category.replace(/^\d+\.\s*/, '');
-        const isActive = activeCat === String(idx) ? 'active' : '';
-        navHtml += `<button class="nav-item ${isActive}" data-cat="${idx}" title="${esc(cat.category)}"><span class="nav-label">${idx + 1}. ${esc(shortName)}</span><span class="nav-count">${cat.items.length}</span></button>`;
-        pillsHtml += `<button class="pill ${isActive}" data-cat="${idx}">${idx + 1}. ${esc(shortName)} (${cat.items.length})</button>`;
-      });
-      sidebarNav.innerHTML = navHtml;
-      pillsEl.innerHTML = pillsHtml;
-    }
-
+    content.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    const compare = {
+      recent: (a,b) => b.at.localeCompare(a.at), popular: (a,b) => b.stars-a.stars,
+      ascending: (a,b) => a.stars-b.stars, name: (a,b) => a.name.split('/')[1].localeCompare(b.name.split('/')[1])
+    };
     function render() {
-      const q = searchQuery.trim().toLowerCase();
-      let matchedTotal = 0;
-      let html = '';
-
-      DATA.forEach((cat, idx) => {
-        if (activeCat !== 'all' && activeCat !== String(idx)) return;
-        const filtered = sortItems(cat.items.filter(item => {
-          const itemLang = item.lang && item.lang !== '-' ? item.lang : 'Other';
-          if (activeLang !== 'all' && itemLang !== activeLang) return false;
-          if (!q) return true;
-          return (
-            item.name.toLowerCase().includes(q) ||
-            item.desc.toLowerCase().includes(q) ||
-            itemLang.toLowerCase().includes(q)
-          );
-        }));
-        if (filtered.length === 0) return;
-        matchedTotal += filtered.length;
-
-        const itemsHtml = viewMode === 'grid'
-          ? `<div class="grid">${filtered.map(item => {
-              const dotColor = LANG_COLORS[item.lang] || '#8b949e';
-              const langLabel = item.lang && item.lang !== '-' ? item.lang : 'Docs / Other';
-              return `
-                <article class="card">
-                  <div>
-                    <a class="repo-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
-                    <p class="card-desc">${renderMd(item.desc)}</p>
-                  </div>
-                  <div class="card-meta">
-                    <span class="lang-tag"><span class="lang-dot" style="background:${dotColor}"></span>${esc(langLabel)}</span>
-                    <span class="star-tag">★ ${esc(item.stars)}</span>
-                  </div>
-                </article>
-              `;
-            }).join('')}</div>`
-          : `<div class="list-view">${filtered.map(item => {
-              const dotColor = LANG_COLORS[item.lang] || '#8b949e';
-              const langLabel = item.lang && item.lang !== '-' ? item.lang : 'Docs / Other';
-              return `
-                <div class="list-row">
-                  <a class="repo-link" href="${esc(safeUrl(item.url))}" target="_blank" rel="noopener noreferrer">${esc(item.name)}</a>
-                  <p class="list-desc">${renderMd(item.desc)}</p>
-                  <div class="list-meta">
-                    <span class="lang-tag"><span class="lang-dot" style="background:${dotColor}"></span>${esc(langLabel)}</span>
-                    <span class="star-tag">★ ${esc(item.stars)}</span>
-                  </div>
-                </div>
-              `;
-            }).join('')}</div>`;
-
-        html += `
-          <section class="cat-section">
-            <div class="cat-header">
-              <h2 class="cat-title">${esc(cat.category)} <span class="cat-count">${filtered.length}</span></h2>
-              ${cat.intro ? `<p class="cat-intro">${renderMd(cat.intro)}</p>` : ''}
-            </div>
-            ${itemsHtml}
-          </section>
-        `;
-      });
-
-      const totalAll = DATA.reduce((s, c) => s + c.items.length, 0);
-      statusText.textContent = `当前显示 ${matchedTotal} / ${totalAll} 个项目`;
-
-      if (matchedTotal === 0) {
-        contentEl.innerHTML = `
-          <div class="empty">
-            <p>没有找到匹配的项目</p>
-            <button class="reset-btn" id="resetBtn" type="button">重置所有筛选</button>
-          </div>
-        `;
-        document.getElementById('resetBtn').addEventListener('click', resetFilters);
-      } else {
-        contentEl.innerHTML = html;
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      const filtered = items.filter(item =>
+        (category === -1 || (category === -2 ? item.added : category === item.c)) &&
+        (group === -1 || group === item.g) && (!language.value || language.value === item.lang) &&
+        terms.every(term => item.search.includes(term)));
+      $('count').textContent = `${filtered.length} 个`;
+      $('empty').hidden = filtered.length !== 0;
+      content.hidden = filtered.length === 0;
+      content.innerHTML = filtered.sort(compare[sort.value]).map(card).join('');
+      window.scrollTo(0,0);
+    }
+    function selectCategory(id, sub = -1) {
+      category = id;
+      group = sub;
+      const cat = categories[id];
+      $('heading').textContent = cat?.title || (id === -2 ? '本次新增' : '全部项目');
+      nav.querySelectorAll('button').forEach(btn => btn.setAttribute('aria-pressed', Number(btn.dataset.cat) === id));
+      subnav.hidden = !cat;
+      subnav.innerHTML = cat ? ['全部', ...cat.groups.map(g => `${g.title} (${g.items.length})`)].map((title,i) =>
+        `<button data-group="${i-1}" aria-pressed="${i-1 === sub}">${escapeHTML(title)}</button>`).join('') : '';
+      render();
+    }
+    nav.onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      selectCategory(Number(btn.dataset.cat));
+      if (document.body.classList.contains('open')) toggleMenu(false);
+    };
+    subnav.onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      group = Number(btn.dataset.group);
+      for (const b of subnav.children) b.setAttribute('aria-pressed', b === btn);
+      render();
+    };
+    content.onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      search.value = language.value = '';
+      selectCategory(Number(btn.dataset.cat), Number(btn.dataset.group));
+      subnav.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
+    search.oninput = language.onchange = sort.onchange = render;
+    $('reset').onclick = () => {
+      language.value = search.value = '';
+      selectCategory(-1);
+      search.focus();
+    };
+    const views = document.querySelectorAll('[data-view]');
+    views.forEach(btn => btn.onclick = () => {
+      content.className = btn.dataset.view;
+      views.forEach(b => b.setAttribute('aria-pressed', b === btn));
+    });
+    function toggleMenu(open) {
+      document.body.classList.toggle('open', open);
+      document.querySelector('header').inert = document.querySelector('main').inert = $('backTop').inert = open;
+      $('menu').setAttribute('aria-expanded', open);
+      (open ? $('closeMenu') : $('menu')).focus();
+    }
+    $('menu').onclick = () => toggleMenu(true);
+    $('closeMenu').onclick = $('shade').onclick = () => toggleMenu(false);
+    matchMedia('(max-width:960px)').onchange = () => toggleMenu(false);
+    document.addEventListener('keydown', e => {
+      if (document.body.classList.contains('open')) {
+        if (e.key === 'Escape') toggleMenu(false);
+      } else if (e.key === '/' && !e.ctrlKey && !e.altKey && !e.metaKey && e.target !== search) {
+        e.preventDefault();
+        search.focus();
       }
+    });
+    function theme(dark) {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      $('themeToggle').innerHTML = icon(dark ? 'sun' : 'moon');
+      $('themeToggle').title = dark ? '切换浅色主题' : '切换深色主题';
     }
-
-    function resetFilters() {
-      activeCat = 'all';
-      activeLang = 'all';
-      searchQuery = '';
-      sortBy = 'star-desc';
-      searchInput.value = '';
-      langSelect.value = 'all';
-      sortSelect.value = 'star-desc';
-      clearBtn.classList.remove('visible');
-      renderNav();
-      render();
-    }
-
-    function selectCategory(cat) {
-      activeCat = cat;
-      renderNav();
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    sidebarNav.addEventListener('click', e => {
-      const btn = e.target.closest('.nav-item');
-      if (btn) selectCategory(btn.dataset.cat);
-    });
-
-    pillsEl.addEventListener('click', e => {
-      const btn = e.target.closest('.pill');
-      if (btn) selectCategory(btn.dataset.cat);
-    });
-
-    searchInput.addEventListener('input', e => {
-      searchQuery = e.target.value;
-      clearBtn.classList.toggle('visible', searchQuery.length > 0);
-      render();
-    });
-
-    clearBtn.addEventListener('click', () => {
-      searchQuery = '';
-      searchInput.value = '';
-      clearBtn.classList.remove('visible');
-      render();
-      searchInput.focus();
-    });
-
-    langSelect.addEventListener('change', e => {
-      activeLang = e.target.value;
-      render();
-    });
-
-    sortSelect.addEventListener('change', e => {
-      sortBy = e.target.value;
-      render();
-    });
-
-    viewBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        viewMode = btn.dataset.view;
-        viewBtns.forEach(b => b.classList.toggle('active', b === btn));
-        render();
-      });
-    });
-
-    window.addEventListener('scroll', () => {
-      backTop.classList.toggle('visible', window.scrollY > 360);
-    }, { passive: true });
-
-    backTop.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    themeToggle.addEventListener('click', () => {
-      const root = document.documentElement;
-      const current = root.getAttribute('data-theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const next = current ? (current === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
-      root.setAttribute('data-theme', next);
-    });
-
-    renderNav();
-    render();
+    $('themeToggle').onclick = () => theme(document.documentElement.dataset.theme !== 'dark');
+    theme(matchMedia('(prefers-color-scheme: dark)').matches);
+    window.addEventListener('scroll', () => $('backTop').hidden = window.scrollY < 420, {passive:true});
+    $('backTop').onclick = () => window.scrollTo(0,0);
+    selectCategory(-1);
   </script>
 </body>
 </html>
